@@ -70,7 +70,10 @@ export const LecturerModal = ({
     department_id: activeUser.department_id || "",
     department_name: activeUser.department_name || "",
     email: activeUser.email || "",
-    full_name: activeUser.full_name || "",
+    first_name: activeUser.first_name || "",
+    middle_name: activeUser.middle_name || "",
+    last_name: activeUser.last_name || "",
+    title: activeUser.title || "",
     invigilation_per_week: activeUser.invigilation_per_week || "",
     lecturer_id: activeUser.lecturer_id || "",
     lecturer_rank: activeUser.lecturer_rank || "",
@@ -79,7 +82,8 @@ export const LecturerModal = ({
     assigned_courses: activeUser.assigned_courses || [],
   });
 
-  const fullName = activeUser.full_name;
+  const fullName =
+    `${activeUser.title || ""} ${activeUser.first_name || ""} ${activeUser.middle_name || ""} ${activeUser.last_name || ""}`.trim();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -265,14 +269,59 @@ export const LecturerModal = ({
             </button>
           </div>
 
-          <FormInputs
-            label={"Full Name"}
-            id={"full_name"}
-            name={"full_name"}
-            type={"text"}
-            value={formData.full_name}
-            onChange={handleChange}
-          />
+          <div className="flex items-center gap-4 w-full">
+            <div className="flex flex-col gap-1 w-full max-w-fit">
+              <label
+                htmlFor="title"
+                className="text-xs font-bold text-slate-600"
+              >
+                Title
+              </label>
+              <select
+                id="title"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
+              >
+                <option value="Dr.">Dr</option>
+                <option value="Prof.">Prof</option>
+                <option value="Mr.">Mr</option>
+                <option value="Mrs.">Mrs</option>
+                <option value="Miss.">Miss</option>
+                <option value="Mallam.">Mallam</option>
+                <option value="Mallama.">Mallama</option>
+              </select>
+            </div>
+
+            <FormInputs
+              label={"First Name"}
+              id={"first_name"}
+              name={"first_name"}
+              type={"text"}
+              value={formData.first_name}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="flex items-center gap-4 w-full">
+            <FormInputs
+              label={"Middle Name"}
+              id={"middle_name"}
+              name={"middle_name"}
+              type={"text"}
+              value={formData.middle_name}
+              onChange={handleChange}
+            />
+
+            <FormInputs
+              label={"Last Name"}
+              id={"last_name"}
+              name={"last_name"}
+              type={"text"}
+              value={formData.last_name}
+              onChange={handleChange}
+            />
+          </div>
           <FormInputs
             label={"Email"}
             id={"email"}
@@ -444,6 +493,3 @@ export const LecturerModal = ({
     </>
   );
 };
-
-
-

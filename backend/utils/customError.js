@@ -7,7 +7,7 @@ class customError extends Error {
     this.status = statusCode >= 400 && statusCode < 500 ? "fail" : "error";
 
     /* this error is operational error
-        def: Operational error the problems taht we can predict that will happen 
+        def: Operational error the problems that we can predict that will happen 
         at somepoint in the future, we need to hable them in advance
 
         examples : user trying to access an invalid route, inputing invalid data, application failed to connect to server and request timedOut etc.

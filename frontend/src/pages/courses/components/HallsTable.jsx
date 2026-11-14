@@ -1,22 +1,37 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-import { Edit2, PlusIcon, Trash2 } from "lucide-react";
-import { toast } from "react-toastify";
+import {
+  Edit2,
+  PlusIcon,
+  Trash2,
+} from 'lucide-react';
+import { toast } from 'react-toastify';
 
-import { Button } from "../../../component/Button";
-import { FormInputs, FormWrapper, Modal } from "../../../component/Modal";
+import { Button } from '../../../component/Button';
+import {
+  FormInputs,
+  FormWrapper,
+  Modal,
+} from '../../../component/Modal';
 // import { Overlay } from '../../../component/Overly';
-import { Overlay } from "../../../component/Overly";
-import { Pagination } from "../../../component/Pagination";
-import { SelectOptions } from "../../../component/selectOption";
-import { Table, TableWrapper } from "../../../component/Table";
-import { API_ENDPOINTS } from "../../../config/api";
+import { Overlay } from '../../../component/Overly';
+import { Pagination } from '../../../component/Pagination';
+import { SelectOptions } from '../../../component/selectOption';
+import {
+  Table,
+  TableWrapper,
+} from '../../../component/Table';
+import { API_ENDPOINTS } from '../../../config/api';
 import {
   PostRequest,
   useDeleteRequest,
   usePutRequest,
-} from "../../../fetch/postRequest";
-import { useFetch } from "../../../fetch/useFetch";
+} from '../../../fetch/postRequest';
+import { useFetch } from '../../../fetch/useFetch';
 
 export const HallsTable = () => {
   // Get all halls
@@ -67,6 +82,7 @@ export const HallsTable = () => {
   const [editingHallsId, setEditingHallsId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [hallToDelete, setHallToDelete] = useState(null);
 
   //function to filter course by department and levels
   const FilteredHalls = useMemo(() => {
@@ -156,15 +172,14 @@ export const HallsTable = () => {
   const handleConfirm = (response) => {
     if (response === "yes") {
       setConfirm(true);
-      setIsConfirm(false);
+      handleDelete(hallToDelete);
     } else {
+      setConfirm(false);
       setIsConfirm(false);
     }
   };
 
   const handleDelete = async (hall) => {
-    setIsConfirm(true);
-    if (!confirm) return;
     try {
       await deleteHall(hall.id, "halls");
       setHalls((prev) => prev.filter((h) => h.id !== hall.id));
@@ -287,7 +302,10 @@ export const HallsTable = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(hall)}
+                          onClick={() => {
+                            setIsConfirm(true);
+                            setHallToDelete(hall);
+                          }}
                           className=" bg-red-300 text-red-500 hover:text-red-400 font-bold p-2 rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />

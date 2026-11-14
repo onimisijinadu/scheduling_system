@@ -12,7 +12,10 @@ exports.getAllCourses = asyncErrorHandler(async (req, res, next) => {
       json_agg(
         json_build_object(
           'lecturer_id', l.id,
-          'full_name', u.full_name,
+          'title', u.title,
+          'first_name', u.first_name, 
+          'middle_name', u.middle_name, 
+          'last_name', u.last_name,
           'rank', l.lecturer_rank,
           'is_lead',cl.is_lead
         )
@@ -50,7 +53,10 @@ exports.getCourseById = asyncErrorHandler(async (req, res, next) => {
         json_agg(
           json_build_object(  
             'lecturers_id',l.id,
-            'full_name',u.full_name,
+            'title', u.title,
+            'first_name', u.first_name, 
+            'middle_name', u.middle_name, 
+            'last_name', u.last_name,
             'is_lead',cl.is_lead,
             'rank',l.rank
           )
@@ -98,21 +104,22 @@ exports.createCourse = asyncErrorHandler(async (req, res, next) => {
     const values = [];
 
     const placeholder = courses.map((course, index) => {
-      const offset = index * 6;
+      const offset = index * 7;
 
       values.push(
         course.course_code,
         course.course_title,
         course.course_level,
         course.course_unit,
+        course.semester,
         course.total_enrolled,
         course.department_id,
       );
 
-      return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6})`;
+      return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7})`;
     });
 
-    const query = `INSERT INTO courses(course_code, course_title, course_level, course_unit, total_enrolled, department_id ) VALUES${placeholder.join(", ")} RETURNING *`;
+    const query = `INSERT INTO courses(course_code, course_title, course_level, course_unit, semester, total_enrolled, department_id ) VALUES${placeholder.join(", ")} RETURNING *`;
 
     const result = await client.query(query, values);
 
@@ -163,6 +170,7 @@ exports.updateCourse = asyncErrorHandler(async (req, res, next) => {
     course_title,
     course_level,
     course_unit,
+    semester,
     total_enrolled,
     department_id,
     lecturer_id,
@@ -177,15 +185,17 @@ exports.updateCourse = asyncErrorHandler(async (req, res, next) => {
         course_title = $2,
         course_level = $3,
         course_unit = $4,
-        total_enrolled = $5,
-        department_id = $6
-        WHERE id = $7 RETURNING *`;
+        semester= $5,
+        total_enrolled = $6,
+        department_id = $7
+        WHERE id = $8 RETURNING *`;
 
     const values = [
       course_code,
       course_title,
       course_level,
       course_unit,
+      semester,
       total_enrolled,
       department_id,
       id,

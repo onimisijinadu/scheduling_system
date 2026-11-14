@@ -114,6 +114,7 @@ export const CoursesTable = () => {
     course_title: "",
     course_unit: "",
     total_enrolled: "",
+    semester: "",
     department_id: "",
     lecturer_id: "",
   };
@@ -127,6 +128,7 @@ export const CoursesTable = () => {
   const [editingCourseId, setEditingCourseId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [courseToDelete, setCoursetoDelete] = useState(null);
 
   //function to filter course by department and levels
   const FilteredCourses = useMemo(() => {
@@ -203,19 +205,15 @@ export const CoursesTable = () => {
   const handleConfirm = (message) => {
     if (message === "yes") {
       setConfirm(true);
-      setIsConfirm(false);
+      handleDeleteCourse(courseToDelete);
     } else if (message === "no") {
       setConfirm(false);
       setIsConfirm(false);
+      setCoursetoDelete(null);
     }
   };
 
   const handleDeleteCourse = async (course) => {
-    // const confirm = window.confirm("Are you sure you want delete?");
-
-    setIsConfirm(true);
-    if (!confirm) return;
-
     try {
       await deleteCourse(course.id);
       setCourses((prev) => prev.filter((f) => f.id !== course.id));
@@ -237,6 +235,7 @@ export const CoursesTable = () => {
       course_title: course.course_title || "",
       course_unit: Number(course.course_unit) || "",
       total_enrolled: Number(course.total_enrolled) || "",
+      semester: course.semester || "",
       department_id: Number(course.department_id) || "",
       lecturer_id: leadLecturer ? Number(leadLecturer.lecturer_id) : "",
     });
@@ -355,7 +354,7 @@ export const CoursesTable = () => {
                           <div className="flex items-center gap-2">
                             <div className="flex flex-col">
                               <span className="text-sm font-medium text-slate-800">
-                                {leadLecturer.full_name}
+                                {`${leadLecturer.title} ${leadLecturer.first_name}  ${leadLecturer.middle_name !== null ? leadLecturer.middle_name : ""}  ${leadLecturer.last_name}`}
                               </span>
                               {leadLecturer.rank && (
                                 <span className="text-[11px] text-slate-400">
@@ -380,7 +379,10 @@ export const CoursesTable = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteCourse(course)}
+                          onClick={() => {
+                            setIsConfirm(true);
+                            setCoursetoDelete(course);
+                          }}
                           className=" bg-red-300 text-red-500 hover:text-red-400 font-bold p-2 rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -477,16 +479,38 @@ export const CoursesTable = () => {
                   onChange={handleChange}
                 />
               </div>
-              <FormInputs
-                id={"total_enrolled"}
-                label={"TOTAL ENROLLMENT"}
-                htmlFor={"total_enrolled"}
-                name={"total_enrolled"}
-                type={"number"}
-                placeholder={"300"}
-                value={formData.total_enrolled}
-                onChange={handleChange}
-              />
+              <div className="flex flex-col gap-4 w-full">
+                <FormInputs
+                  id={"total_enrolled"}
+                  label={"TOTAL ENROLLMENT"}
+                  htmlFor={"total_enrolled"}
+                  name={"total_enrolled"}
+                  type={"number"}
+                  placeholder={"300"}
+                  value={formData.total_enrolled}
+                  onChange={handleChange}
+                />
+                <div className="flex flex-col gap-1 w-full">
+                  <label
+                    htmlFor="semester"
+                    className="text-xs font-bold text-slate-600"
+                  >
+                    Semester
+                  </label>
+                  <select
+                    id="semester"
+                    name="semester"
+                    value={formData.semester}
+                    onChange={handleChange}
+                    className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
+                  >
+                    <option value="">Select Semester</option>
+                    <option value="First">First Semester</option>
+                    <option value="Second">Second Semester</option>
+                  </select>
+                </div>
+              </div>
+
               <div className="flex flex-col gap-1 w-full">
                 <label
                   htmlFor="lecturer_id"

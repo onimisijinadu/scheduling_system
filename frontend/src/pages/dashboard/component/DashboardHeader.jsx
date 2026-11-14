@@ -1,6 +1,10 @@
+import { useNavigate } from 'react-router';
+
 import { Button } from '../../../component/Button';
 
 export const DashboardHeader = () => {
+  const nagivate = useNavigate();
+
   return (
     <header className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 w-full pb-4 border-b border-b-border">
       <div>
@@ -13,6 +17,9 @@ export const DashboardHeader = () => {
       </div>
       <div className="flex flex-col sm:flex-row gap-2">
         <Button
+          onClick={() => {
+            nagivate("/dashboard/nlp_command_interface");
+          }}
           text={"NLP Adjustments"}
           className="text-text bg-bg border border-border"
         />
@@ -20,7 +27,12 @@ export const DashboardHeader = () => {
           text={"Export Master PDF"}
           className="text-text bg-bg border border-border"
         />
-        <Button text={"Generate Schedule (Greedy)"} />
+        <Button
+          onClick={() => {
+            nagivate("/dashboard/MasterTimeTable");
+          }}
+          text={"Generate Schedule (Greedy)"}
+        />
       </div>
     </header>
   );

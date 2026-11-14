@@ -2,17 +2,31 @@ const express = require("express");
 
 const departmentController = require("../Controllers/departmentsController");
 
+const auth = require("../middleware/auth");
+
 const router = express.Router();
 
 router
   .route("/")
   .get(departmentController.getAllDepartments)
-  .post(departmentController.createDepartments);
+  .post(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    departmentController.createDepartments,
+  );
 
 router
   .route("/:id")
-  .get(departmentController.getDepartmentById)
-  .put(departmentController.updateDepartment)
-  .delete(departmentController.deleteDepartment);
+  .get(auth.protect, departmentController.getDepartmentById)
+  .put(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    departmentController.updateDepartment,
+  )
+  .delete(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    departmentController.deleteDepartment,
+  );
 
 module.exports = router;

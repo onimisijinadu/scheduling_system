@@ -11,6 +11,10 @@ export const API_ENDPOINTS = {
   HALLS: `${BASEURL}/halls`,
   LECTURERS: `${BASEURL}/lecturers`,
   DASHBOARDSTATS: `${BASEURL}/dashboardStats`,
+  LOGIN: `${BASEURL}/auth/login`,
+  LOGOUT: `${BASEURL}/auth/logout`,
+  REGISTER: `${BASEURL}/auth/register`,
+  ME: `${BASEURL}/auth/me`,
 };
 
 export default BASEURL;

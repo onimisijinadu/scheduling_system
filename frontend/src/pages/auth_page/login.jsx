@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   Link,
@@ -11,10 +14,30 @@ import {
   FormWrapper,
 } from '../../component/form';
 import { SelectOptions } from '../../component/selectOption';
+import { API_ENDPOINTS } from '../../config/api';
+import { useAuth } from '../../context/useContext';
+import { PostRequest } from '../../fetch/postRequest';
 import InputValidator from '../../utils/InputValidator';
 
 export const Login = () => {
   const navigate = useNavigate();
+
+  const { setUser } = useAuth();
+
+  const {
+    postData: loginUser,
+    isLoading: loading,
+    error: loginError,
+  } = PostRequest(API_ENDPOINTS.LOGIN);
+
+  const isLoading = loading;
+
+  useEffect(() => {
+    const activeError = loginError;
+    if (activeError) {
+      toast.error(activeError);
+    }
+  }, [loginError]);
 
   const [formData, setFormData] = useState({
     role: "",
@@ -22,7 +45,7 @@ export const Login = () => {
     password: "",
   });
   const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData((prevData) => ({
@@ -33,7 +56,7 @@ export const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
+    // setIsLoading(true);
     setErrors({});
 
     try {
@@ -47,21 +70,31 @@ export const Login = () => {
         return;
       }
 
-      console.log(formData);
+      // console.log(formData);
+
+      const response = await loginUser("user", formData);
+
+      const result = response.data || response.data.user;
+
       navigate("/dashboard");
       toast.success("Welcome...");
-
-      // Once you hook up your API, place your await call here:
-      // await loginUser(formData);
+      setUser(result);
     } catch (err) {
-      console.log(err.message);
       toast.error(
         err.message || "Login failed. Please check your credentials.",
       );
-    } finally {
-      setIsLoading(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center gap-2 text-sm font-medium text-slate-600">
+        <div className="h-13 w-13 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />
+        <span>Loading...</span>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="flex flex-col lg:flex-row items-center justify-center mx-auto w-full max-w-4xl min-h-screen bg-bg">
@@ -95,7 +128,7 @@ export const Login = () => {
               value={formData.role}
               onChange={handleChange}
             >
-              <option value="faculty_exam_officer">Faculty Exam Officer</option>
+              <option value="exam_officer">Faculty Exam Officer</option>
               <option value="lecturer">Lecturer</option>
               <option value="admin">Admin</option>
             </SelectOptions>
@@ -124,7 +157,15 @@ export const Login = () => {
               />
             </div>
           </FormWrapper>
-          <div className="flex justify-center items-center text-center pt-5 w-full">
+
+          <div className="flex flex-col lg:flex-row   gap-4  lg:justify-between items-center text-center pt-5 w-full mx-3">
+            <Link
+              to="/register"
+              className="text-center regular text-sm leading-5 text-accent"
+            >
+              Register
+            </Link>
+
             <Link
               to="/"
               className="text-center regular text-sm leading-5 text-accent"
@@ -132,6 +173,7 @@ export const Login = () => {
               Forgot your password
             </Link>
           </div>
+
           <div className="pt-6 w-full flex flex-col items-center">
             <div className="border-b border-b-[#3E4850] w-full"></div>
             <div className="flex justify-center  w-full text-center">

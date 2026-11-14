@@ -1,16 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-import { MoreVertical } from "lucide-react";
-import { toast } from "react-toastify";
+import { MoreVertical } from 'lucide-react';
+import { toast } from 'react-toastify';
 
-import { Modal } from "../../../component/Modal";
-import { Overlay } from "../../../component/Overly";
-import { Pagination } from "../../../component/Pagination";
-import { SelectOptions } from "../../../component/selectOption";
-import { Table, TableWrapper } from "../../../component/Table";
-import { API_ENDPOINTS } from "../../../config/api";
-import { useFetch } from "../../../fetch/useFetch";
-import { LecturerModal } from "./LecturersModal";
+import { Modal } from '../../../component/Modal';
+import { Overlay } from '../../../component/Overly';
+import { Pagination } from '../../../component/Pagination';
+import { SelectOptions } from '../../../component/selectOption';
+import {
+  Table,
+  TableWrapper,
+} from '../../../component/Table';
+import { API_ENDPOINTS } from '../../../config/api';
+import { useFetch } from '../../../fetch/useFetch';
+import { LecturerModal } from './LecturersModal';
 
 export const LecturersTable = () => {
   const {
@@ -175,13 +182,24 @@ export const LecturersTable = () => {
               </thead>
               <tbody>
                 {DisplayLecturers.map((lecturer, index) => {
+                  const middleName =
+                    lecturer.middle_name !== null ? lecturer.middle_name : "";
+
+                  const full_name =
+                    lecturer.title +
+                    " " +
+                    lecturer.first_name +
+                    " " +
+                    middleName +
+                    " " +
+                    lecturer.last_name;
                   return (
                     <tr
                       key={lecturer.lecturer_id}
                       className={`text-left ${DisplayLecturers.length - 1 === index ? "" : "border-b border-b-border"}`}
                     >
                       <td className="px-4 py-2 text-text font-sans font-medium text-xs leading-4">
-                        {lecturer.full_name}
+                        {full_name}
                       </td>
                       <td className="px-4 py-2 text-text jetbrainsmono regular text-[11px] leading-4">
                         {lecturer.email}
@@ -209,9 +227,9 @@ export const LecturersTable = () => {
                         >
                           {lecturer.lecturer_status.toLowerCase() ===
                           "available" ? (
-                            <div className="rounded-full w-1.5 h-1.5 bg-green-400"></div>
+                            <span className="rounded-full w-1.5 h-1.5 bg-green-400"></span>
                           ) : (
-                            <div className="rounded-full w-1.5 h-1.5 bg-red-400"></div>
+                            <span className="rounded-full w-1.5 h-1.5 bg-red-400"></span>
                           )}
                           {lecturer.lecturer_status}
                         </p>

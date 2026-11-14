@@ -1,3 +1,13 @@
+import { TimetableView } from './components/TabletableView';
+import { TimetableHeader } from './components/TimetableHeader';
+
 export const MasterTimeTable = () => {
-  return <div>Exam Time table</div>;
+  return (
+    <div>
+      <TimetableHeader />
+      <div>
+        <TimetableView />
+      </div>
+    </div>
+  );
 };

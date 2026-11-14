@@ -8,11 +8,21 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router';
+import { toast } from 'react-toastify';
 
 import { SideBar } from '../../component/SideBar';
 import { TopBar } from '../../component/TopBar';
+import { API_ENDPOINTS } from '../../config/api';
+import { useAuth } from '../../context/useContext';
+import { PostRequest } from '../../fetch/postRequest';
 
 export const DashboardLayout = () => {
+  const { setUser } = useAuth();
+
+  const { postData: logout, isLoading: logingOut } = PostRequest(
+    API_ENDPOINTS.LOGOUT,
+  );
+
   const sideNavRef = useRef(null);
   const navigate = useNavigate();
 
@@ -20,6 +30,33 @@ export const DashboardLayout = () => {
 
   const handleClick = () => {
     setSideBarToggle((prev) => !prev);
+  };
+
+  const handleLogOut = async () => {
+    try {
+      // 1. Call backend to clear the server-side HTTP-only cookie
+      await logout("user", {});
+
+      // 2. Clear any locally persisted user state/tokens
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      sessionStorage.clear();
+      setUser(null);
+
+      // 3. Notify the user
+      toast.success("Logged out successfully");
+
+      // 4. Redirect to login page
+      navigate("/login", { replace: true });
+    } catch (err) {
+      // Even if the network call fails, wipe client-side storage and redirect for safety
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      sessionStorage.clear();
+
+      toast.error(err.message || "Logout failed, returning to login screen.");
+      navigate("/login", { replace: true });
+    }
   };
 
   useEffect(() => {
@@ -38,7 +75,7 @@ export const DashboardLayout = () => {
         rel={sideNavRef}
         toggleSideBar={handleClick}
         isOpen={sidebarToggle}
-        onLogout={() => navigate("/login")}
+        onLogout={handleLogOut}
       />
       <div className="flex flex-1 flex-col">
         <TopBar toggleSideBar={handleClick} isOpen={sidebarToggle} />

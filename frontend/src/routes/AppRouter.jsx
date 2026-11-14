@@ -7,7 +7,9 @@ import {
   Routes,
 } from 'react-router';
 
+import { ProtectedRoute } from '../component/AuthProvider';
 import { Login } from '../pages/auth_page/login';
+import { Register } from '../pages/auth_page/register';
 import { CoursesPage } from '../pages/courses/CoursesPage';
 import { UserDashboard } from '../pages/dashboard/UserDashboard';
 import { DashboardLayout } from '../pages/dashboard_layout/DashboardLayout';
@@ -24,14 +26,25 @@ export const AppRouter = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/dashboard/" element={<DashboardLayout />}>
           <Route index element={<UserDashboard />} />
-          <Route path="/dashboard/course_page" element={<CoursesPage />} />
+          <Route
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
+          >
+            <Route path="/dashboard/course_page" element={<CoursesPage />} />
+          </Route>
+
           <Route
             path="/dashboard/invigilation_roster"
             element={<InvigilationRoster />}
           />
-          <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
+
+          <Route
+            path="/dashboard/Lecturers/profile"
+            element={<LecturersPage />}
+          />
+
           <Route
             path="/dashboard/MasterTimeTable"
             element={<MasterTimeTable />}
@@ -40,6 +53,12 @@ export const AppRouter = () => {
             path="/dashboard/nlp_command_interface"
             element={<NlpCommandInterface />}
           />
+
+          {/* <Route
+            element={<ProtectedRoute allowedUser={["exam_officer", "admin"]} />}
+          >
+            <Route path="/generate-timetable" element={<GenerateTimetable />} />
+          </Route> */}
 
           {/* Catch-all 404 redirect */}
           <Route path="*" element={<Navigate to="/login" replace />} />

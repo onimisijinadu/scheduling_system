@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 export const PostRequest = (dataUrl) => {
   const [error, setError] = useState("");
@@ -15,13 +15,16 @@ export const PostRequest = (dataUrl) => {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           [itemsKey]: item,
         }),
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(
+          error.message, // || `HTTP error! status: ${response.status}`,
+        );
       }
 
       const result = await response.json();
@@ -54,13 +57,15 @@ export const usePutRequest = (baseUrl) => {
       const response = await fetch(`${targetUrl}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
+        credentials: "include", //Crucial for cookie handling (token set/delete)
         body: JSON.stringify({
           [itemKey]: item,
         }),
       });
+
       if (!response.ok) {
         throw new Error(
-          error.message || `HTTP error! status: ${response.status}`,
+          error.message, //|| `HTTP error! status: ${response.status}`,
         );
       }
 
@@ -100,9 +105,7 @@ export const useDeleteRequest = (baseUrl) => {
       const result = response.status === 204 ? null : await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          error.message || `HTTP Error, status: ${response.status}`,
-        );
+        throw new Error(error.message);
       }
 
       setData(result);

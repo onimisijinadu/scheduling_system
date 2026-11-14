@@ -29,7 +29,15 @@ export const useFetch = (dataUrl, itemKey) => {
 
         setError("");
 
-        const res = await fetch(`${dataUrl}`, { signal: controller.signal });
+        const res = await fetch(
+          `${dataUrl}`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include", // Sends the cookie when fetching /courses
+          },
+          { signal: controller.signal },
+        );
 
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);

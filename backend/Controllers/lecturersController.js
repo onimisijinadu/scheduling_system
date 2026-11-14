@@ -6,7 +6,10 @@ exports.getAllLecturers = AsyncErrorHandler(async (req, res, next) => {
   const query = `SELECT 
   l.id AS lecturer_id,
   l.user_id,
-  u.full_name,
+  u.title, 
+  u.first_name, 
+  u.middle_name, 
+  u.last_name,
   u.email,
   l.lecturer_rank,
   l.lecturer_status,
@@ -50,7 +53,10 @@ exports.getLecturerById = AsyncErrorHandler(async (req, res, next) => {
         SELECT
             l.id AS lecturer_id,
             l.user_id,
-            u.full_name,
+            u.title, 
+            u.first_name, 
+            u.middle_name, 
+            u.last_name,
             u.email,
             l.lecturer_rank,
             l.lecturer_status,
@@ -128,7 +134,10 @@ exports.updateLecturer = AsyncErrorHandler(async (req, res, next) => {
     user_id,
     department_id,
     email,
-    full_name,
+    title,
+    first_name,
+    middle_name,
+    last_name,
     invigilation_per_week,
     lecturer_id,
     lecturer_rank,
@@ -147,9 +156,16 @@ exports.updateLecturer = AsyncErrorHandler(async (req, res, next) => {
   try {
     await client.query("BEGIN");
 
-    const updateUser = `UPDATE users SET full_name = $1, email = $2 WHERE id = $3 RETURNING *`;
+    const updateUser = `UPDATE users SET first_name = $1, middle_name = $2, last_name = $3, email = $4, title = $5 WHERE id = $6 RETURNING *`;
 
-    const userValues = [full_name, email, user_id];
+    const userValues = [
+      first_name,
+      middle_name,
+      last_name,
+      email,
+      title,
+      user_id,
+    ];
 
     const userResult = await client.query(updateUser, userValues);
 

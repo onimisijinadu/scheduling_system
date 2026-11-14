@@ -4,15 +4,29 @@ const router = express.Router();
 
 const LecturersContoller = require("../Controllers/lecturersController");
 
+const auth = require("../middleware/auth");
+
 router
   .route("/")
-  .get(LecturersContoller.getAllLecturers)
-  .post(LecturersContoller.createLecturer);
+  .get(auth.protect, LecturersContoller.getAllLecturers)
+  .post(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    LecturersContoller.createLecturer,
+  );
 
 router
   .route("/:id")
-  .get(LecturersContoller.getLecturerById)
-  .put(LecturersContoller.updateLecturer)
-  .delete(LecturersContoller.deleteLecturer);
+  .get(auth.protect, LecturersContoller.getLecturerById)
+  .put(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    LecturersContoller.updateLecturer,
+  )
+  .delete(
+    auth.protect,
+    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    LecturersContoller.deleteLecturer,
+  );
 
 module.exports = router;

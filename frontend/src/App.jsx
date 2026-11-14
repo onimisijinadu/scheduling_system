@@ -1,12 +1,15 @@
 import { ToastContainer } from 'react-toastify';
 
+import { AuthProvider } from './context/useContext';
 // import "./App.css";
 import { AppRouter } from './routes/AppRouter';
 
 function App() {
   return (
     <>
-      <AppRouter />
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -17,13 +20,6 @@ function App() {
         pauseOnFocusLoss
         draggable
       />
-      {/* <section id="center">
-        <div className="hero"></div>
-        <div></div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section> */}
     </>
   );
 }
