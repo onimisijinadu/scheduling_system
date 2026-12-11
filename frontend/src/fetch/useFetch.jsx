@@ -23,20 +23,24 @@ export const useFetch = (dataUrl, itemKey) => {
     // Use AbortController to prevent race conditions & memory leaks
     const controller = new AbortController();
 
+
+
     const fetchData = async () => {
       try {
         setIsLoading(true);
 
         setError("");
 
+        // const targetData = id? `${dataUrl.replace(/\/+$/, "")}/${id}` : dataUrl;
         const res = await fetch(
           `${dataUrl}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             credentials: "include", // Sends the cookie when fetching /courses
+            signal: controller.signal 
           },
-          { signal: controller.signal },
+
         );
 
         if (!res.ok) {

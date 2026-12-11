@@ -1,14 +1,16 @@
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer } from "react-toastify";
 
-import { AuthProvider } from './context/useContext';
+import { AuthProvider, TimetableProvider } from "./context/useContext";
 // import "./App.css";
-import { AppRouter } from './routes/AppRouter';
+import { AppRouter } from "./routes/AppRouter";
 
 function App() {
   return (
     <>
       <AuthProvider>
-        <AppRouter />
+        <TimetableProvider>
+          <AppRouter />
+        </TimetableProvider>
       </AuthProvider>
       <ToastContainer
         position="top-right"

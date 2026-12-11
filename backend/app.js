@@ -4,13 +4,14 @@ const cookieParser = require("cookie-parser");
 
 const courserRoutes = require("./Routes/coursesRoutes");
 
-const authRoutes = require("./Routes/authRoutes");
-const globalErrorHandler = require("./Controllers/errorController");
-const hallRoutes = require("./Routes/hallRoutes");
-const departmentRoutes = require("./Routes/departmentRoutes");
-const lecturerRoutes = require("./Routes/lecturerRoutes");
-const statsRoutes = require("./Routes/statsRoutes");
+const authRoutes = require("./routes/authRoutes");
+const globalErrorHandler = require("./controllers/errorController");
+const hallRoutes = require("./routes/hallRoutes");
+const departmentRoutes = require("./routes/departmentRoutes");
+const lecturerRoutes = require("./routes/lecturerRoutes");
+const statsRoutes = require("./routes/statsRoutes");
 const customError = require("./utils/customError");
+const generateTimeTableRoute = require("./routes/generateTimeTableRoute");
 
 const app = express();
 
@@ -19,10 +20,11 @@ const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
 app.use(
   cors({
     origin: allowedOrigin,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -32,6 +34,7 @@ app.use("/api/v1/halls", hallRoutes);
 app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/lecturers", lecturerRoutes);
 app.use("/api/v1/dashboardStats", statsRoutes);
+app.use("/api/v1/exam_timetable", generateTimeTableRoute);
 
 // Node engine v5 replaces "*" with "{*path} "
 app.all("{*path}", (req, res, next) => {

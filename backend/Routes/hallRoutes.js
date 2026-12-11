@@ -11,7 +11,7 @@ router
   .get(auth.protect, hallController.getAllHalls)
   .post(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     hallController.createHalls,
   );
 
@@ -20,12 +20,12 @@ router
   .get(auth.protect, hallController.getHallById)
   .put(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     hallController.updateHall,
   )
   .delete(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     hallController.deleteHall,
   );
 

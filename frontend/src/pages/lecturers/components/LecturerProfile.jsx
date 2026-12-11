@@ -5,7 +5,14 @@ import {
 } from '../../../component/Icons';
 
 export const Profile = ({ user }) => {
-  const name = user.full_name;
+
+  const second_name = user.middle_name !== null ? user.middle_name : ""; 
+  
+  const full_name = user.title + " " + user.first_name + " " + second_name + " " + user.last_name;
+  
+  const name = full_name;
+
+
   const range = user.invigilation_per_week;
   return (
     <div className="max-w-[309px] lg:max-w-[400px] h-fit p-6 rounded-sm bg-white border-border">

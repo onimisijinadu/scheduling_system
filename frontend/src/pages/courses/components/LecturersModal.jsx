@@ -1,24 +1,12 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import {
-  Plus,
-  Trash2,
-  UserIcon,
-  XIcon,
-} from 'lucide-react';
-import { toast } from 'react-toastify';
+import { Plus, Trash2, UserIcon, XIcon } from "lucide-react";
+import { toast } from "react-toastify";
 
-import {
-  FormInputs,
-  FormWrapper,
-  Modal,
-} from '../../../component/Modal';
-import { Overlay } from '../../../component/Overly';
-import { API_ENDPOINTS } from '../../../config/api';
-import {
-  useDeleteRequest,
-  usePutRequest,
-} from '../../../fetch/postRequest';
+import { FormInputs, FormWrapper, Modal } from "../../../component/Modal";
+import { Overlay } from "../../../component/Overly";
+import { API_ENDPOINTS } from "../../../config/api";
+import { useDeleteRequest, usePutRequest } from "../../../fetch/postRequest";
 
 export const LecturerModal = ({
   lecturerId,
@@ -127,7 +115,9 @@ export const LecturerModal = ({
           prev.filter((c) => (c.id ?? c.lecturer_id) !== lecturerId),
         );
         if (typeof close === "function") close();
-        toast.success(`${activeUser.full_name} deleted successfully!`);
+        toast.success(
+          `${activeUser.first_name + " " + activeUser.last_name} deleted successfully!`,
+        );
       } catch (error) {
         toast.error(error || "Failed to remove lecturer.");
       }

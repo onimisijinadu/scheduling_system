@@ -159,7 +159,7 @@ exports.createUser = asyncErrorHandler(async (req, res, next) => {
 });
 
 exports.loginUser = asyncErrorHandler(async (req, res, next) => {
-  let userData = req.body?.user || req.user;
+  let userData = req.body?.user || req.body;
 
   if (
     !userData ||
@@ -270,7 +270,7 @@ exports.loginUser = asyncErrorHandler(async (req, res, next) => {
     message: "Logged in successfully",
     token,
     data: {
-      users: user,
+      user: user,
     },
   });
 });

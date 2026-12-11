@@ -52,7 +52,7 @@ export const usePutRequest = (baseUrl) => {
       setIsLoading(true);
       setError("");
 
-      const targetUrl = id ? `${baseUrl.replace(/\/+$/, " ")}/${id}` : baseUrl;
+      const targetUrl = id ? `${baseUrl.replace(/\/+$/, "")}/${id}` : baseUrl;
 
       const response = await fetch(`${targetUrl}`, {
         method: "PUT",
@@ -100,6 +100,7 @@ export const useDeleteRequest = (baseUrl) => {
 
       const response = await fetch(`${finalUrl}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       const result = response.status === 204 ? null : await response.json();

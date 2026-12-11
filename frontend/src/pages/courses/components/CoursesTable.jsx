@@ -1,36 +1,21 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useEffect, useMemo, useState } from "react";
 
-import {
-  Edit2,
-  PlusIcon,
-  Trash2,
-} from 'lucide-react';
-import { toast } from 'react-toastify';
+import { Edit2, PlusIcon, Trash2 } from "lucide-react";
+import { toast } from "react-toastify";
 
-import { Button } from '../../../component/Button';
-import {
-  FormInputs,
-  FormWrapper,
-  Modal,
-} from '../../../component/Modal';
-import { Overlay } from '../../../component/Overly';
-import { Pagination } from '../../../component/Pagination';
-import { SelectOptions } from '../../../component/selectOption';
-import {
-  Table,
-  TableWrapper,
-} from '../../../component/Table';
-import { API_ENDPOINTS } from '../../../config/api';
+import { Button } from "../../../component/Button";
+import { FormInputs, FormWrapper, Modal } from "../../../component/Modal";
+import { Overlay } from "../../../component/Overly";
+import { Pagination } from "../../../component/Pagination";
+import { SelectOptions } from "../../../component/selectOption";
+import { Table, TableWrapper } from "../../../component/Table";
+import { API_ENDPOINTS } from "../../../config/api";
 import {
   PostRequest,
   useDeleteRequest,
   usePutRequest,
-} from '../../../fetch/postRequest';
-import { useFetch } from '../../../fetch/useFetch';
+} from "../../../fetch/postRequest";
+import { useFetch } from "../../../fetch/useFetch";
 
 export const CoursesTable = () => {
   // 1. Fetch Courses
@@ -39,6 +24,7 @@ export const CoursesTable = () => {
     error: coursesError,
     isLoading: isCoursesLoading,
     setData: setCourses,
+    refetchData,
   } = useFetch(API_ENDPOINTS.COURSES, "courses");
   // console.log(courses);
 
@@ -114,6 +100,7 @@ export const CoursesTable = () => {
     course_title: "",
     course_unit: "",
     total_enrolled: "",
+    isgeneral: false,
     semester: "",
     department_id: "",
     lecturer_id: "",
@@ -187,11 +174,14 @@ export const CoursesTable = () => {
             c.id === editingCourseId ? { ...c, ...updatedCourse } : c,
           ),
         );
+
         toast.success("Course updated successfully!");
+        refetchData();
       } else {
         const res = await postCourse("courses", formData);
         const newCourse = res.data.courses || res.data;
         setCourses((prev) => [newCourse, ...prev]);
+        refetchData();
         toast.success("Course added successfully!");
         setFormData(initialFormState);
       }
@@ -235,6 +225,7 @@ export const CoursesTable = () => {
       course_title: course.course_title || "",
       course_unit: Number(course.course_unit) || "",
       total_enrolled: Number(course.total_enrolled) || "",
+      isgeneral: Boolean(course.isgeneral) || false,
       semester: course.semester || "",
       department_id: Number(course.department_id) || "",
       lecturer_id: leadLecturer ? Number(leadLecturer.lecturer_id) : "",
@@ -250,10 +241,10 @@ export const CoursesTable = () => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setFormData((prevData) => ({
       ...prevData,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
@@ -479,7 +470,7 @@ export const CoursesTable = () => {
                   onChange={handleChange}
                 />
               </div>
-              <div className="flex flex-col gap-4 w-full">
+              <div className="flex flex-col sm:flex-row items-center gap-2 w-full">
                 <FormInputs
                   id={"total_enrolled"}
                   label={"TOTAL ENROLLMENT"}
@@ -490,6 +481,22 @@ export const CoursesTable = () => {
                   value={formData.total_enrolled}
                   onChange={handleChange}
                 />
+                <div className="w-full outline-none h-10 mt-5.5 px-4 py-3 border border-[#BDC8D1] rounded-sm flex flex-row-reverse items-center gap-2.5 font-semibold text-sm leading-5 text-text text-nowrap">
+                  <label htmlFor="isgeneral" className="w-full text-sm regular">
+                    GENERAL COURSE?
+                  </label>
+                  <input
+                    type="checkbox"
+                    name="isgeneral"
+                    id="isgeneral"
+                    checked={Boolean(formData.isgeneral)}
+                    onChange={handleChange}
+                    // className="w-fit"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-y-4 gap-2 w-full">
                 <div className="flex flex-col gap-1 w-full">
                   <label
                     htmlFor="semester"
@@ -509,31 +516,44 @@ export const CoursesTable = () => {
                     <option value="Second">Second Semester</option>
                   </select>
                 </div>
+
+                <div className="flex flex-col gap-1 w-full">
+                  <label
+                    htmlFor="lecturer_id"
+                    className="text-xs font-bold text-slate-600"
+                  >
+                    ASSIGN LEAD LECTURER
+                  </label>
+                  <select
+                    id="lecturer_id"
+                    name="lecturer_id"
+                    value={formData.lecturer_id}
+                    onChange={handleChange}
+                    className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
+                  >
+                    <option value="">Select Lecturer (Optional)</option>
+                    {Array.isArray(lecturers) &&
+                      lecturers.map((lec) => {
+                        const middleName =
+                          lec.middle_name !== null ? lec.middle_name : "";
+
+                        const full_name =
+                          lec.first_name +
+                          " " +
+                          middleName +
+                          " " +
+                          lec.last_name;
+
+                        return (
+                          <option key={lec.lecturer_id} value={lec.lecturer_id}>
+                            {full_name} — {lec.lecturer_rank || "Lecturer"}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1 w-full">
-                <label
-                  htmlFor="lecturer_id"
-                  className="text-xs font-bold text-slate-600"
-                >
-                  ASSIGN LEAD LECTURER
-                </label>
-                <select
-                  id="lecturer_id"
-                  name="lecturer_id"
-                  value={formData.lecturer_id}
-                  onChange={handleChange}
-                  className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
-                >
-                  <option value="">Select Lecturer (Optional)</option>
-                  {Array.isArray(lecturers) &&
-                    lecturers.map((lec) => (
-                      <option key={lec.lecturer_id} value={lec.lecturer_id}>
-                        {lec.full_name} — {lec.lecturer_rank || "Lecturer"}
-                      </option>
-                    ))}
-                </select>
-              </div>
               <Button type="submit">
                 {editingCourseId ? "Update Course" : "Add Course"}
               </Button>

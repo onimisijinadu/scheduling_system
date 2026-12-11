@@ -1,13 +1,10 @@
 import { DutiesTable } from './components/DutiesTable';
 import { Header } from './components/LecturerHeader';
 import { Profile } from './components/LecturerProfile';
+import {useFetch} from '../../fetch/useFetch';
+import {API_ENDPOINTS} from '../../config/api';
+import {useAuth} from '../../context/useContext'
 
-const data = {
-  full_name: "Prof. Abdullahi Musa",
-  lecturer_rank: "Senior Lecturer",
-  department_name: "Computer Science",
-  invigilation_per_week: 3,
-};
 
 const schedule = [
   {
@@ -72,11 +69,27 @@ const schedule = [
   },
 ];
 export const LecturersPage = () => {
+
+  const {
+    data: fetchLecturer,
+    error: fetchError,
+    isLoading: loadingFetch,
+  } = useFetch(`${API_ENDPOINTS.LECTURERS}/my-profile`, "lecturer")
+
+
+  if(loadingFetch){
+    return(
+      <div className="flex justify-center items-center m-auto w-full">
+        <span className="flex items-center rounded-full w-20 h-20 border-3 border-slate-300 border-t-accent animate-spin"></span>
+      </div>
+    )
+  }
+  
   return (
     <div className="flex flex-col gap-4 md:p-[32px] mx-auto">
-      <Header activeUser={data} />
+      <Header activeUser={fetchLecturer} />
       <div className="flex flex-col justify-between md:flex-row gap-4">
-        <Profile user={data} />
+        <Profile user={fetchLecturer} />
         <DutiesTable schedule={schedule} />
       </div>
     </div>

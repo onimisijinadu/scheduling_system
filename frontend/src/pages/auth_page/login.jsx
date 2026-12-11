@@ -1,23 +1,14 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from "react";
 
-import {
-  Link,
-  useNavigate,
-} from 'react-router';
-import { toast } from 'react-toastify';
+import { Link, useNavigate } from "react-router";
+import { toast } from "react-toastify";
 
-import {
-  FormInput,
-  FormWrapper,
-} from '../../component/form';
-import { SelectOptions } from '../../component/selectOption';
-import { API_ENDPOINTS } from '../../config/api';
-import { useAuth } from '../../context/useContext';
-import { PostRequest } from '../../fetch/postRequest';
-import InputValidator from '../../utils/InputValidator';
+import { FormInput, FormWrapper } from "../../component/form";
+import { SelectOptions } from "../../component/selectOption";
+import { API_ENDPOINTS } from "../../config/api";
+import { useAuth } from "../../context/useContext";
+import { PostRequest } from "../../fetch/postRequest";
+import InputValidator from "../../utils/InputValidator";
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -35,7 +26,9 @@ export const Login = () => {
   useEffect(() => {
     const activeError = loginError;
     if (activeError) {
-      toast.error(activeError);
+      toast.error(
+        activeError.message || "Login failed. Please check your credentials.",
+      );
     }
   }, [loginError]);
 
@@ -74,11 +67,11 @@ export const Login = () => {
 
       const response = await loginUser("user", formData);
 
-      const result = response.data || response.data.user;
+      const loggedInUser = response.data.user || response.data.users;
 
+      setUser(loggedInUser);
       navigate("/dashboard");
       toast.success("Welcome...");
-      setUser(result);
     } catch (err) {
       toast.error(
         err.message || "Login failed. Please check your credentials.",
@@ -108,7 +101,7 @@ export const Login = () => {
             />
           </div>
           <h2 className=" font-semibold pb-2 leading-8 tracking-tight text-text text-2xl">
-            Faculty of Computing
+            FAIS
           </h2>
           <p className="text-base font-semibold leading-6 text-text-h">
             Exam Scheduling Portal
@@ -128,6 +121,7 @@ export const Login = () => {
               value={formData.role}
               onChange={handleChange}
             >
+              <option value="">Select Role</option>
               <option value="exam_officer">Faculty Exam Officer</option>
               <option value="lecturer">Lecturer</option>
               <option value="admin">Admin</option>

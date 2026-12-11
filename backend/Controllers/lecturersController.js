@@ -80,7 +80,7 @@ exports.getLecturerById = AsyncErrorHandler(async (req, res, next) => {
             JOIN users u ON u.id = l.user_id
             LEFT JOIN course_lecturers cl ON l.id = cl.lecturers_id
             LEFT JOIN courses c ON cl.course_id = c.id
-            WHERE l.id=$1
+            WHERE l.user_id=$1
             GROUP BY l.id, u.id, d.id;
     `;
 
@@ -96,6 +96,32 @@ exports.getLecturerById = AsyncErrorHandler(async (req, res, next) => {
     data: {
       lecturer: result.rows[0],
     },
+  });
+});
+
+
+exports.getMyProfile = AsyncErrorHandler(async (req, res, next) => {
+  const query = `
+    SELECT
+      l.id AS lecturer_id,
+      l.user_id,
+      u.title, u.first_name, u.middle_name, u.last_name, u.email,
+      l.lecturer_rank, l.lecturer_status, l.invigilation_per_week,
+      d.id AS department_id, d.department_name, d.code AS department_code
+    FROM lecturers l
+    JOIN departments d ON d.id = l.department_id
+    JOIN users u ON u.id = l.user_id
+    WHERE l.user_id = $1
+  `;
+  const result = await pool.query(query, [req.user.id]);
+
+  if (result.rows.length === 0) {
+    return next(new customError("Lecturer profile not found", 404));
+  }
+
+  res.status(200).json({
+    status: "success",
+    data: { lecturer: result.rows[0] },
   });
 });
 

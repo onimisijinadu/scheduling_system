@@ -11,7 +11,7 @@ router
   .get(departmentController.getAllDepartments)
   .post(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     departmentController.createDepartments,
   );
 
@@ -20,12 +20,12 @@ router
   .get(auth.protect, departmentController.getDepartmentById)
   .put(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     departmentController.updateDepartment,
   )
   .delete(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     departmentController.deleteDepartment,
   );
 

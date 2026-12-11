@@ -1,32 +1,47 @@
-import { parseBlockDate } from '../../../utils/ParseDate';
+import { usetimetable } from "../../../context/useContext";
+import { parseBlockDate } from "../../../utils/ParseDate";
 
-const Sessions = [
-  {
-    id: 1,
-    title: "Morning Block",
-    exams_count: "24",
-    venue_count: "17",
-    date: "2026-05-14",
-    time: "09:00-12:00",
-  },
-  {
-    id: 2,
-    title: "Afternoon Block",
-    exams_count: 12,
-    venue_count: 9,
-    date: "2026-05-14",
-    time: "14:00-17:00",
-  },
-  {
-    id: 3,
-    title: "Morning Block",
-    exams_count: "31",
-    venue_count: "22",
-    date: "2026-05-15",
-    time: "09:00-12:00",
-  },
-];
 export const UpcomingSessions = () => {
+  const { timeTable, fetchError, timetableLoading, refreshData } =
+    usetimetable();
+
+  // useEffect(() => {
+  //   refreshData;
+  // }, []);
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+
+  const tomorrow = tomorrowDate.toLocaleDateString("en-CA");
+
+  const upcomingSessions = timeTable.filter(
+    (s) =>
+      s.exam_date.split("T")[0] >= today &&
+      s.exam_date.split("T")[0] <= tomorrow,
+  );
+
+  // console.log("TODAY:", today);
+  // console.log("TOMORROW:", tomorrow);
+
+  // console.log(
+  //   "EXAM DATES:",
+  //   timeTable.map((s) => s.exam_date.split("T")[0]),
+  // );
+
+  if (timetableLoading) {
+    return <p className="w-full">Loading examination sessions...</p>;
+  }
+
+  if (fetchError) {
+    return <p className="w-full">Failed to load timetable.</p>;
+  }
+
+  if (upcomingSessions.length === 0) {
+    return <p className="w-full">No upcoming examination sessions.</p>;
+  }
+
   return (
     <div className="w-full ">
       <header className="flex justify-between items-center gap-4 pb-2">
@@ -38,13 +53,13 @@ export const UpcomingSessions = () => {
         </button>
       </header>
       <div className="rounded-xs border border-border flex flex-col">
-        {Sessions.map((item, index) => {
-          const { month, day } = parseBlockDate(item.date);
+        {upcomingSessions.map((item, index) => {
+          const { month, day } = parseBlockDate(item.exam_date);
           //   console.log(month, day);
           return (
             <div
-              key={item.id}
-              className={`flex gap-4 items-center text-center p-4 bg-bg  ${index === Sessions.length - 1 ? "" : "border-b border-b-border"}`}
+              key={item.course_id}
+              className={`flex gap-4 items-center text-center p-4 bg-bg  ${index === upcomingSessions.length - 1 ? "" : "border-b border-b-border"}`}
             >
               <div className="flex flex-col jetbrainsmono font-medium text-xs leading-4 w-fit h-full px-3 py-1 bg-[#E5EEFF] border border-border">
                 <span className="text-accent-text">{month}</span>
@@ -54,10 +69,11 @@ export const UpcomingSessions = () => {
               </div>
               <div className="text-left">
                 <p className="font-sans font-bold text-sm leading-5 text-text">
-                  {item.title} ({item.time})
+                  {item.days_of_week} ({item.session_time})
                 </p>
                 <p className="font-sans regular text-sm leading-5 text-text-h">
-                  {item.exams_count} Exams • {item.venue_count} Venues
+                  {/* {item.exams_count} Exams • */}
+                  {item.venues.length} Venues
                 </p>
               </div>
             </div>

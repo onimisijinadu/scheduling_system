@@ -34,7 +34,7 @@ export const FormInput = ({
         {label}
         <input
           {...props}
-          className={`${className ? className : "outline-none h-13 px-4 py-3 rounded-xs border border-[#BDC8D1] text-base regular leading-6 text-text rounded-sm"}`}
+          className={`${className ? className : "outline-none h-13 px-4 py-3 border border-[#BDC8D1] text-base regular leading-6 text-text rounded-sm"}`}
         />
       </label>
     </div>

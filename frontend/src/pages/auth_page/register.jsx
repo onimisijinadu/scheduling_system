@@ -1,21 +1,13 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from "react";
 
-import {
-  Link,
-  useNavigate,
-} from 'react-router';
-import { toast } from 'react-toastify';
+import { Link, useLocation, useNavigate } from "react-router";
+import { toast } from "react-toastify";
 
-import {
-  FormInputs,
-  FormWrapper,
-} from '../../component/Modal';
-import { API_ENDPOINTS } from '../../config/api';
-import { PostRequest } from '../../fetch/postRequest';
-import { useFetch } from '../../fetch/useFetch';
+import { FormInputs, FormWrapper } from "../../component/Modal";
+import { API_ENDPOINTS } from "../../config/api";
+import { useAuth } from "../../context/useContext";
+import { PostRequest } from "../../fetch/postRequest";
+import { useFetch } from "../../fetch/useFetch";
 
 const initialFormState = {
   first_name: "",
@@ -32,7 +24,9 @@ const initialFormState = {
   lecturer_status: "Available" || " ",
 };
 export const Register = () => {
+  const { user, setUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const {
     data: departments,
@@ -48,6 +42,8 @@ export const Register = () => {
   } = PostRequest(API_ENDPOINTS.REGISTER);
 
   const [formData, setFormData] = useState(initialFormState);
+
+  const isAdmin = location.pathname.includes("/admin");
 
   const isLoading = registerIsLoading || fetchLoading;
 
@@ -79,14 +75,15 @@ export const Register = () => {
 
       const response = await register("user", payload);
 
-      const result = response.data.user || response.data;
+      const registeredUser = response.data.user || response.data;
 
       if (typeof close === "function") close();
       toast.success("Registeration successful..");
       setFormData(initialFormState);
+      setUser(registeredUser);
       navigate("/dashboard");
     } catch (error) {
-      toast.error(error);
+      toast.error(error.message || "Registration failed. Please try again.");
     }
   };
 
@@ -120,7 +117,7 @@ export const Register = () => {
             />
           </div>
           <h2 className=" font-semibold pb-2 leading-8 tracking-tight text-text text-2xl">
-            Faculty of Computing
+            FAIS
           </h2>
           <p className="text-base font-semibold leading-6 text-text-h">
             Exam Scheduling Portal
@@ -145,7 +142,7 @@ export const Register = () => {
           </div> */}
 
           <div className="flex items-center gap-4 w-full">
-            <div className="flex flex-col gap-1 w-full max-w-fit">
+            <div className="flex flex-col gap-1 w-20 max-w-fit">
               <label
                 htmlFor="title"
                 className="text-xs font-bold text-slate-600"
@@ -168,6 +165,27 @@ export const Register = () => {
                 <option value="Mallama.">Mallama</option>
               </select>
             </div>
+            {isAdmin && (
+              <div className="flex flex-col gap-1 w-30 max-w-fit">
+                <label
+                  htmlFor="role"
+                  className="text-xs font-bold text-slate-600"
+                >
+                  Role
+                </label>
+                <select
+                  id="role"
+                  name="role"
+                  value={formData.role}
+                  onChange={handleChange}
+                  className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
+                >
+                  <option value="">select role</option>
+                  <option value="admin">Admin</option>
+                  <option value="exam_officer">Faculty Exam Officer</option>
+                </select>
+              </div>
+            )}
 
             <FormInputs
               label={"First Name"}

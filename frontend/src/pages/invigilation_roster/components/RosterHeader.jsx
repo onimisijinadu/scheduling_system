@@ -1,34 +1,4 @@
-import {
-  PrintIcon,
-  SwapIcon,
-} from '../../../component/Icons';
-
-const sessions = [
-  {
-    session: "2027/2028",
-    semester: "Semester II",
-  },
-  {
-    session: "2027/2028",
-    semester: "Semester I",
-  },
-  {
-    session: "2026/2027",
-    semester: "Semester II",
-  },
-  {
-    session: "2026/2027",
-    semester: "Semester I",
-  },
-  {
-    session: "2025/2026",
-    semester: "Semester II",
-  },
-  {
-    session: "2025/2026",
-    semester: "Semester I",
-  },
-];
+import { PrintIcon, SwapIcon } from "../../../component/Icons";
 
 export const RosterHeader = () => {
   return (
@@ -36,7 +6,6 @@ export const RosterHeader = () => {
       <div>
         <h1 className="font-inter font-bold text-2xl leading-9 text-[#0B1C30]">
           Invigilation Duty Roster{" "}
-          <strong className="text-red-600">Filter to be fixed.....</strong>
         </h1>
         <p className="font-inter regular text-sm leading-5 text[#3E4850]">
           Monitor, balance and reassign invigilation duties across faculty
@@ -67,21 +36,6 @@ export const RosterHeader = () => {
               Quick Duty Swap
             </p>
           </button>
-        </div>
-
-        {/* section picker */}
-        <div>
-          <select className="bg-[#FFFFFF] border border-[#BDC8D1] px-3.5 py-2 w-full">
-            <option>Select academic session</option>
-            {sessions.map((item, idx) => {
-              const semester = item.semester;
-              return (
-                <option key={idx} value={item.session}>
-                  {item.session} - {semester}
-                </option>
-              );
-            })}
-          </select>
         </div>
       </div>
     </div>

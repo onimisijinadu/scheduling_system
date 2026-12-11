@@ -1,4 +1,4 @@
-import { PrintIcon } from '../../../component/Icons';
+import { PrintIcon } from "../../../component/Icons";
 
 const sessions = [
   {
@@ -30,16 +30,16 @@ const sessions = [
 export const TimetableHeader = () => {
   return (
     <div className="flex justify-between items-left md:items-center flex-wrap lg:flex-nowrap gap-3 ">
-      <div>
+      <div className="w-full max-w-[500px]">
         <h1 className="font-inter font-bold text-2xl leading-9 text-[#0B1C30]">
-          Invigilation Duty Roster
+          Examination Timetable
         </h1>
         <p className="font-inter regular text-sm leading-5 text[#3E4850]">
-          Monitor, balance and reassign invigilation duties across faculty
-          examination halls.
+          Genrate and view the examination timetable for all courses in the
+          selected academic session.
         </p>
       </div>
-      <div className="flex flex-wrap gap-3 items-center lg:max-w-[445.45px]">
+      <div className="flex flex-wrap md:flex-nowrap gap-3 items-center lg:max-w-[445.45px]">
         {/* print roster button */}
         <div className="bg-[#FFFFFF] hover:bg-black/5 border border-[#BDC8D1] rounded-lg">
           <button
@@ -48,24 +48,9 @@ export const TimetableHeader = () => {
           >
             <PrintIcon className="w-3 h-3" />
             <p className="font-inter font-medium text-sm leading-5 text-[#0B1C30]">
-              Print/Export Master PDF
+              Print/Export PDF
             </p>
           </button>
-        </div>
-
-        {/* section picker */}
-        <div>
-          <select className="bg-[#FFFFFF] border border-[#BDC8D1] px-3.5 py-2 w-full">
-            <option>Select academic session</option>
-            {sessions.map((item, idx) => {
-              const semester = item.semester;
-              return (
-                <option key={idx} value={item.session}>
-                  {item.session} - {semester}
-                </option>
-              );
-            })}
-          </select>
         </div>
       </div>
     </div>

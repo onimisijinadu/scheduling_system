@@ -1,6 +1,6 @@
-import { Menu } from 'lucide-react';
+import { Menu } from "lucide-react";
 
-import { UserIcon } from './Icons';
+import { UserIcon } from "./Icons";
 
 export const TopBar = ({ toggleSideBar, isOpen }) => {
   return (
@@ -11,7 +11,7 @@ export const TopBar = ({ toggleSideBar, isOpen }) => {
           onClick={toggleSideBar}
         />
         <h2 className="font-bold text-sans text-xl leading-7 text-text ">
-          Faculty of Computing
+          FAIS
         </h2>
       </div>
       <div>

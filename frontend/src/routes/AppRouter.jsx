@@ -1,24 +1,17 @@
-import React from 'react';
+import React from "react";
 
-import {
-  BrowserRouter as Router,
-  Navigate,
-  Route,
-  Routes,
-} from 'react-router';
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router";
 
-import { ProtectedRoute } from '../component/AuthProvider';
-import { Login } from '../pages/auth_page/login';
-import { Register } from '../pages/auth_page/register';
-import { CoursesPage } from '../pages/courses/CoursesPage';
-import { UserDashboard } from '../pages/dashboard/UserDashboard';
-import { DashboardLayout } from '../pages/dashboard_layout/DashboardLayout';
-import {
-  InvigilationRoster,
-} from '../pages/invigilation_roster/InvigilaionRosterPage';
-import { LecturersPage } from '../pages/lecturers/LecturersPage';
-import { MasterTimeTable } from '../pages/master_timetable/MasterTimetable';
-import { NlpCommandInterface } from '../pages/nlp_commands/NlpCommandInterface';
+import { ProtectedRoute } from "../component/AuthProvider";
+import { Login } from "../pages/auth_page/login";
+import { Register } from "../pages/auth_page/register";
+import { CoursesPage } from "../pages/courses/CoursesPage";
+import { UserDashboard } from "../pages/dashboard/UserDashboard";
+import { DashboardLayout } from "../pages/dashboard_layout/DashboardLayout";
+import { InvigilationRoster } from "../pages/invigilation_roster/InvigilaionRosterPage";
+import { LecturersPage } from "../pages/lecturers/LecturersPage";
+import { MasterTimeTable } from "../pages/master_timetable/MasterTimetable";
+import { NlpCommandInterface } from "../pages/nlp_commands/NlpCommandInterface";
 
 export const AppRouter = () => {
   return (
@@ -27,6 +20,7 @@ export const AppRouter = () => {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/admin" element={<Register />} />
         <Route path="/dashboard/" element={<DashboardLayout />}>
           <Route index element={<UserDashboard />} />
           <Route
@@ -40,10 +34,7 @@ export const AppRouter = () => {
             element={<InvigilationRoster />}
           />
 
-          <Route
-            path="/dashboard/Lecturers/profile"
-            element={<LecturersPage />}
-          />
+          <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
 
           <Route
             path="/dashboard/MasterTimeTable"

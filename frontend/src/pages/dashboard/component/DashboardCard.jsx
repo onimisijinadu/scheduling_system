@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 
-import { API_ENDPOINTS } from '../../../config/api';
-import { useFetch } from '../../../fetch/useFetch';
+import { API_ENDPOINTS } from "../../../config/api";
+import { useFetch } from "../../../fetch/useFetch";
 
 export const DashboardCard = () => {
   const {
@@ -13,7 +13,7 @@ export const DashboardCard = () => {
   } = useFetch(API_ENDPOINTS.DASHBOARDSTATS, "stats");
 
   useEffect(() => {
-    console.log(stats);
+    // console.log(stats);
     if (error) {
       toast.error(error);
     }

@@ -1,7 +1,12 @@
 import { DownloadIcon } from 'lucide-react';
 
 export const Header = ({ activeUser }) => {
-  const name = activeUser.full_name.slice(0, 11);
+  
+
+  const full_name = activeUser.first_name + " " + activeUser.last_name + " " + activeUser.middle_name;
+
+  const name = full_name.slice(0, 11);
+
   return (
     <div className="flex flex-col md:flex-row gap-4 items-left justify-between">
       <div>

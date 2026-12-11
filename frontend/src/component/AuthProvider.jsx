@@ -1,10 +1,7 @@
-import {
-  Navigate,
-  Outlet,
-} from 'react-router';
-import { toast } from 'react-toastify';
+import { Navigate, Outlet } from "react-router";
+import { toast } from "react-toastify";
 
-import { useAuth } from '../context/useContext';
+import { useAuth } from "../context/useContext";
 
 export const ProtectedRoute = ({ allowedUser }) => {
   const { user, setUser, isAuthenticating, error } = useAuth();
@@ -18,7 +15,7 @@ export const ProtectedRoute = ({ allowedUser }) => {
   }
 
   if (!user) {
-    toast.error("not");
+    toast.error("Not logged in! Please login to continue.");
     return <Navigate to="/login" replace />;
   }
 
@@ -26,6 +23,9 @@ export const ProtectedRoute = ({ allowedUser }) => {
     const allowedRoles = allowedUser.map((role) => role.toLowerCase());
     const currentUserRole = user.role?.toLowerCase();
 
+    if (!currentUserRole) {
+      console.log(currentUserRole);
+    }
     if (!currentUserRole || !allowedRoles.includes(currentUserRole)) {
       toast.error("Access Denied!");
       return <Navigate to="/dashboard" replace />;

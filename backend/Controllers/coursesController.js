@@ -104,7 +104,7 @@ exports.createCourse = asyncErrorHandler(async (req, res, next) => {
     const values = [];
 
     const placeholder = courses.map((course, index) => {
-      const offset = index * 7;
+      const offset = index * 8;
 
       values.push(
         course.course_code,
@@ -112,14 +112,15 @@ exports.createCourse = asyncErrorHandler(async (req, res, next) => {
         course.course_level,
         course.course_unit,
         course.semester,
+        course.isgeneral,
         course.total_enrolled,
         course.department_id,
       );
 
-      return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7})`;
+      return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7}, $${offset + 8})`;
     });
 
-    const query = `INSERT INTO courses(course_code, course_title, course_level, course_unit, semester, total_enrolled, department_id ) VALUES${placeholder.join(", ")} RETURNING *`;
+    const query = `INSERT INTO courses(course_code, course_title, course_level, course_unit, semester, total_enrolled, isgeneral, department_id ) VALUES${placeholder.join(", ")} RETURNING *`;
 
     const result = await client.query(query, values);
 
@@ -171,6 +172,7 @@ exports.updateCourse = asyncErrorHandler(async (req, res, next) => {
     course_level,
     course_unit,
     semester,
+    isgeneral,
     total_enrolled,
     department_id,
     lecturer_id,
@@ -186,9 +188,10 @@ exports.updateCourse = asyncErrorHandler(async (req, res, next) => {
         course_level = $3,
         course_unit = $4,
         semester= $5,
-        total_enrolled = $6,
-        department_id = $7
-        WHERE id = $8 RETURNING *`;
+        isgeneral= $6,
+        total_enrolled = $7,
+        department_id = $8
+        WHERE id = $9 RETURNING *`;
 
     const values = [
       course_code,
@@ -196,6 +199,7 @@ exports.updateCourse = asyncErrorHandler(async (req, res, next) => {
       course_level,
       course_unit,
       semester,
+      isgeneral,
       total_enrolled,
       department_id,
       id,

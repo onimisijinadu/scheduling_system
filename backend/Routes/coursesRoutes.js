@@ -10,7 +10,7 @@ router
   .get(auth.protect, coursesController.getAllCourses)
   .post(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     coursesController.createCourse,
   );
 
@@ -19,12 +19,12 @@ router
   .get(auth.protect, coursesController.getCourseById)
   .put(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     coursesController.updateCourse,
   )
   .delete(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("admin", "exam_officer"),
     coursesController.deleteCourse,
   );
 
@@ -34,7 +34,7 @@ router
   .route("/:id/lecturer/:lecturer_id")
   .delete(
     auth.protect,
-    auth.restrictedTo("Admin", "Faculty Exam Officer"),
+    auth.restrictedTo("Admin", "exam_officer"),
     coursesController.removeLectuer,
   );
 

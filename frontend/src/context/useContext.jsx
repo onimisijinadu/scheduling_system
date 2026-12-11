@@ -1,11 +1,7 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import { createContext, useContext, useEffect, useState } from "react";
 
-import { API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS } from "../config/api";
+import { useFetch } from "../fetch/useFetch";
 
 export const AuthContext = createContext();
 
@@ -34,14 +30,16 @@ export const AuthProvider = ({ children }) => {
         );
 
         if (response.ok) {
-          const result = response.json();
+          const result = await response.json();
           setUser(result.body.user);
         } else {
           setUser(null);
         }
       } catch (error) {
-        setError(error);
-        setUser(null);
+        if (error.name === "AbortError") {
+          setError(error.message);
+          setUser(null);
+        }
       } finally {
         setIsAuthenticating(false);
       }
@@ -54,5 +52,27 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{ user, isAuthenticating, error, setUser }}>
       {children}
     </AuthContext.Provider>
+  );
+};
+
+export const timetableContext = createContext();
+
+export const usetimetable = () => useContext(timetableContext);
+
+export const TimetableProvider = ({ children }) => {
+  const {
+    data: getTimetable,
+    error: fetchError,
+    isLoading: timetableLoading,
+    refreshData,
+  } = useFetch(API_ENDPOINTS.TIMETABLE, "timetable");
+
+  const timeTable = Array.isArray(getTimetable) ? getTimetable : [];
+  return (
+    <timetableContext.Provider
+      value={{ timeTable, fetchError, timetableLoading, refreshData }}
+    >
+      {children}
+    </timetableContext.Provider>
   );
 };
