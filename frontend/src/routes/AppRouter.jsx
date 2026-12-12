@@ -30,20 +30,53 @@ export const AppRouter = () => {
           </Route>
 
           <Route
-            path="/dashboard/invigilation_roster"
-            element={<InvigilationRoster />}
-          />
-
-          <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
+            element={
+              <ProtectedRoute
+                allowedUser={["admin", "exam_officer", "lecturer"]}
+              />
+            }
+          >
+            <Route
+              path="/dashboard/invigilation_roster"
+              element={<InvigilationRoster />}
+            />
+          </Route>
 
           <Route
-            path="/dashboard/MasterTimeTable"
-            element={<MasterTimeTable />}
-          />
+            element={
+              <ProtectedRoute
+                allowedUser={["admin", "exam_officer", "lecturer"]}
+              />
+            }
+          >
+            <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
+          </Route>
+
           <Route
-            path="/dashboard/nlp_command_interface"
-            element={<NlpCommandInterface />}
-          />
+            element={
+              <ProtectedRoute
+                allowedUser={["admin", "exam_officer", "lecturer"]}
+              />
+            }
+          >
+            <Route
+              path="/dashboard/MasterTimeTable"
+              element={<MasterTimeTable />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedUser={["admin", "exam_officer", "lecturer"]}
+              />
+            }
+          >
+            <Route
+              path="/dashboard/nlp_command_interface"
+              element={<NlpCommandInterface />}
+            />
+          </Route>
 
           {/* <Route
             element={<ProtectedRoute allowedUser={["exam_officer", "admin"]} />}

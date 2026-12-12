@@ -16,7 +16,7 @@ export const API_ENDPOINTS = {
   REGISTER: `${BASEURL}/auth/register`,
   TIMETABLE: `${BASEURL}/exam_timetable`,
   GENERATE_TIMETABLE: `${BASEURL}/exam_timetable/generate`,
-  INVIGILATION_ROOSTER: `${BASEURL}/exam_timetable/invigilation_roster`,
+  INVIGILATION_ROOSTER: `${BASEURL}/invigilation_roster`,
   ME: `${BASEURL}/auth/me`,
 };
 

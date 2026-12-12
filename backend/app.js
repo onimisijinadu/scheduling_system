@@ -12,6 +12,7 @@ const lecturerRoutes = require("./routes/lecturerRoutes");
 const statsRoutes = require("./routes/statsRoutes");
 const customError = require("./utils/customError");
 const generateTimeTableRoute = require("./routes/generateTimeTableRoute");
+const invigilationRoute = require("./routes/invigilationRoute");
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use("/api/v1/departments", departmentRoutes);
 app.use("/api/v1/lecturers", lecturerRoutes);
 app.use("/api/v1/dashboardStats", statsRoutes);
 app.use("/api/v1/exam_timetable", generateTimeTableRoute);
+app.use("/api/v1/invigilation_roster", invigilationRoute);
 
 // Node engine v5 replaces "*" with "{*path} "
 app.all("{*path}", (req, res, next) => {

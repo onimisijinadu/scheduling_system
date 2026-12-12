@@ -32,6 +32,8 @@ export const AuthProvider = ({ children }) => {
         if (response.ok) {
           const result = await response.json();
           setUser(result.body.user);
+
+          console.log(user);
         } else {
           setUser(null);
         }

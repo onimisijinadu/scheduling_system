@@ -1,19 +1,29 @@
-import {
-  DeptIcon,
-  RankIcon,
-  UserIcon,
-} from '../../../component/Icons';
+import { DeptIcon, RankIcon, UserIcon } from "../../../component/Icons";
 
-export const Profile = ({ user }) => {
+export const Profile = ({ user, isLoading }) => {
+  const second_name = user.middle_name !== null ? user.middle_name : "";
 
-  const second_name = user.middle_name !== null ? user.middle_name : ""; 
-  
-  const full_name = user.title + " " + user.first_name + " " + second_name + " " + user.last_name;
-  
+  const full_name =
+    user.title +
+    " " +
+    user.first_name +
+    " " +
+    second_name +
+    " " +
+    user.last_name;
+
   const name = full_name;
 
-
   const range = user.invigilation_per_week;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center m-auto w-full">
+        <span className="flex items-center rounded-full w-20 h-20 border-3 border-slate-300 border-t-accent animate-spin"></span>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-[309px] lg:max-w-[400px] h-fit p-6 rounded-sm bg-white border-border">
       <div className="flex flex-row md:flex-col lg:flex-row items-center gap-3 max-w-[256px] lg:max-w-[390px] min-h-[96px] pb-6 border-b-2 border-b-border">
