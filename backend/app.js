@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
-const courserRoutes = require("./Routes/coursesRoutes");
+const courserRoutes = require("./routes/coursesRoutes");
 
 const authRoutes = require("./routes/authRoutes");
 const globalErrorHandler = require("./controllers/errorController");
@@ -14,6 +14,7 @@ const customError = require("./utils/customError");
 const generateTimeTableRoute = require("./routes/generateTimeTableRoute");
 const invigilationRoute = require("./routes/invigilationRoute");
 const nlpRoute = require("./routes/nlpRoutes");
+const courseUploadRoutes = require("./routes/courseUploadRoutes");
 const app = express();
 
 const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
@@ -38,7 +39,7 @@ app.use("/api/v1/dashboardStats", statsRoutes);
 app.use("/api/v1/exam_timetable", generateTimeTableRoute);
 app.use("/api/v1/invigilation_roster", invigilationRoute);
 app.use("/api/v1/nlp-command", nlpRoute);
-
+app.use("/api/v1/course-upload", courseUploadRoutes);
 // Node engine v5 replaces "*" with "{*path} "
 app.all("{*path}", (req, res, next) => {
   const err = new customError("Page not found", 404);

@@ -13,26 +13,35 @@ const normalizeCode = (code) =>
   String(code || "")
     .toUpperCase()
     .replace(/\s+/g, "")
+    .replace(/^BUK-/, "")
     .trim();
 
-// Infers 100 / 200 / 300 / 400 from codes like "CSC301" or "CBS3205"
+const cleanTitle = (title) =>
+  String(title || "")
+    .replace(/[\u200E\u200F\u202A-\u202E]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const inferCourseLevel = (code) => {
-  const match = normalizeCode(code).match(/[A-Z]+(\d)/);
+  const match = normalizeCode(code).match(/^[A-Z]+(\d)/);
   if (!match) return 100;
   const digit = Number(match[1]);
-  if (digit >= 1 && digit <= 6) return digit * 100;
-  return 100;
+  return digit >= 1 && digit <= 6 ? digit * 100 : 100;
 };
 
-// Infers semester from code pattern if needed, defaulting to "First"
-const inferSemester = (code, fallback = "First") => {
-  const digits = normalizeCode(code).replace(/^[A-Z]+/, "");
-  // In many Nigerian curricula, odd trailing digit = First semester, even = Second
-  const lastDigit = Number(digits.slice(-1));
-  if (!Number.isNaN(lastDigit)) {
-    return lastDigit % 2 === 0 ? "Second" : "First";
+const detectSemester = (rows, filename, explicitSemester) => {
+  if (explicitSemester === "First" || explicitSemester === "Second") {
+    return explicitSemester;
   }
-  return fallback;
+  const topText = [
+    filename || "",
+    ...rows.slice(0, 6).flat().map((c) => String(c || "")),
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  if (topText.includes("2nd") || topText.includes("second")) return "Second";
+  return "First";
 };
 
 exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
@@ -42,20 +51,22 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
     );
   }
 
-  // Optional controls from request body/query
+  const workbook = xlsx.read(req.file.buffer, { type: "buffer" });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const rows = xlsx.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+  const semester = detectSemester(
+    rows,
+    req.file.originalname,
+    req.body?.semester,
+  );
+  const defaultDepartmentId = Number(req.body?.department_id) || 7;
   const createMissing =
     req.body?.createMissing === undefined
       ? true
       : String(req.body.createMissing) === "true";
-  const defaultDepartmentId = Number(req.body?.department_id) || 7;
-  const defaultSemester = req.body?.semester === "Second" ? "Second" : "First";
 
-  const workbook = xlsx.read(req.file.buffer, { type: "buffer" });
-  const sheetName = workbook.SheetNames[0];
-  const sheet = workbook.Sheets[sheetName];
-  const rows = xlsx.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-
-  // Locate header row containing Course and No of Students
+  // Find the header row ("Course" and "No of Students")
   let headerRowIndex = -1;
   let colMap = {};
 
@@ -85,87 +96,84 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
   if (headerRowIndex === -1) {
     return next(
       new customError(
-        "Could not find header row with 'Course' and 'No of Students' columns.",
+        "Could not find 'Course' and 'No of Students' columns in the Excel file.",
         400,
       ),
     );
   }
 
-  // Sum student enrolment across programmes per unique course code
-  const courseTotals = new Map();
+  // Collapse multi-programme rows into unique courses with summed total_enrolled
+  const courseMap = new Map();
 
   for (let r = headerRowIndex + 1; r < rows.length; r++) {
     const row = rows[r];
     const code = normalizeCode(row[colMap.courseIdx]);
+    const rawCount = String(row[colMap.studentsIdx] ?? "").trim();
+
+    if (!code || rawCount === "" || Number.isNaN(Number(rawCount))) continue;
+
+    const count = Number(rawCount);
     const title =
-      colMap.titleIdx !== -1 ? String(row[colMap.titleIdx] || "").trim() : "";
-    const count = Number(String(row[colMap.studentsIdx] || "").trim());
+      colMap.titleIdx !== -1 ? cleanTitle(row[colMap.titleIdx]) : "";
 
-    if (!code || Number.isNaN(count)) continue;
-
-    if (!courseTotals.has(code)) {
-      courseTotals.set(code, {
+    if (!courseMap.has(code)) {
+      courseMap.set(code, {
         course_code: code,
         course_title: title,
         total_enrolled: 0,
+        programmeCount: 0,
       });
     }
 
-    const entry = courseTotals.get(code);
+    const entry = courseMap.get(code);
     entry.total_enrolled += count;
-    if (!entry.course_title && title) {
-      entry.course_title = title;
-    }
+    entry.programmeCount += 1;
+    if (!entry.course_title && title) entry.course_title = title;
   }
 
-  const excelCourses = Array.from(courseTotals.values());
-  if (excelCourses.length === 0) {
+  const coursesList = Array.from(courseMap.values());
+  if (coursesList.length === 0) {
     return next(
-      new customError("No valid course enrolment rows found in file.", 400),
+      new customError("No valid course enrolment rows found in the sheet.", 400),
     );
   }
 
   const client = await pool.connect();
-  let updatedCount = 0;
-  let insertedCount = 0;
-  const unmatchedCodes = [];
+  let updated = 0;
+  let inserted = 0;
 
   try {
     await client.query("BEGIN");
 
-    // Load current DB courses once so we can match exact or slash-combined codes
-    const existingRes = await client.query(
-      "SELECT id, course_code, course_title FROM courses",
+    const dbCoursesRes = await client.query(
+      "SELECT id, course_code FROM courses",
     );
 
-    const findMatchingDbCourse = (excelCode) => {
-      // 1. Exact normalized match
-      const exact = existingRes.rows.find(
-        (dbRow) => normalizeCode(dbRow.course_code) === excelCode,
+    const findMatch = (excelCode) => {
+      const exact = dbCoursesRes.rows.find(
+        (c) => normalizeCode(c.course_code) === excelCode,
       );
       if (exact) return exact;
 
-      // 2. Slash-separated match (e.g., DB has "SWE1304/CST1304", Excel has "SWE1304")
-      return existingRes.rows.find((dbRow) => {
-        const parts = normalizeCode(dbRow.course_code)
+      return dbCoursesRes.rows.find((c) =>
+        normalizeCode(c.course_code)
           .split("/")
-          .map((p) => p.trim());
-        return parts.includes(excelCode);
-      });
+          .some((part) => part.trim() === excelCode),
+      );
     };
 
-    for (const item of excelCourses) {
-      const matched = findMatchingDbCourse(item.course_code);
+    for (const item of coursesList) {
+      const existing = findMatch(item.course_code);
 
-      if (matched) {
+      if (existing) {
         await client.query(
           `UPDATE courses
            SET total_enrolled = $1,
                course_title = COALESCE(NULLIF($2, ''), course_title)
            WHERE id = $3`,
-          [item.total_enrolled, item.course_title, matched.id],
+          [item.total_enrolled, item.course_title, existing.id],
         );
-        updatedCount++;
+        updated++;
       } else if (createMissing) {
         await client.query(
           `INSERT INTO courses (
@@ -183,16 +191,14 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
             item.course_code,
             item.course_title || item.course_code,
             inferCourseLevel(item.course_code),
-            2, // default course_unit
+            2,
             item.total_enrolled,
             defaultDepartmentId,
-            inferSemester(item.course_code, defaultSemester),
-            false,
+            semester,
+            item.programmeCount >= 3, // Courses taken across 3+ programmes marked general
           ],
         );
-        insertedCount++;
-      } else {
-        unmatchedCodes.push(item.course_code);
+        inserted++;
       }
     }
 
@@ -200,12 +206,12 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
 
     return res.status(200).json({
       status: "success",
-      message: `Synced ${excelCourses.length} Excel courses (${updatedCount} updated, ${insertedCount} inserted).`,
+      message: `Synced ${coursesList.length} courses for ${semester} semester (${updated} updated, ${inserted} added).`,
       data: {
-        total_excel_courses: excelCourses.length,
-        updated: updatedCount,
-        inserted: insertedCount,
-        unmatched_skipped: unmatchedCodes.length,
+        semester,
+        total_courses: coursesList.length,
+        updated,
+        inserted,
       },
     });
   } catch (err) {

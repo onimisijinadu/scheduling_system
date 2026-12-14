@@ -19,6 +19,7 @@ export const API_ENDPOINTS = {
   INVIGILATION_ROOSTER: `${BASEURL}/invigilation_roster`,
   ME: `${BASEURL}/auth/me`,
   NLP_COMMAND: `${BASEURL}/nlp-command`,
+  COURSES_UPLOAD: `${BASEURL}/course-upload`,
 };
 
 export default BASEURL;

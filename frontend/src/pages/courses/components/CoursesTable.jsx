@@ -195,7 +195,7 @@ export const CoursesTable = () => {
         toast.success("Course updated successfully!");
         refetchData();
       } else {
-        const res = await postCourse("courses", formData);
+        const res = await postCourse(formData);
         const newCourse = res.data.courses || res.data;
         setCourses((prev) => [newCourse, ...prev]);
         refetchData();
@@ -309,9 +309,7 @@ export const CoursesTable = () => {
               <PlusIcon className="w-4 h-4" /> Add Course
             </Button>
             <Button
-              onClick={() =>
-                handleUploadCourses(navigate("/courses/uploadCourse"))
-              }
+              onClick={() => navigate("/dashboard/courses/uploadCourse")}
               className="flex  text-center items-center gap-1 bg-accent text-bg rounded-sm px-4 py-2 font-sans font-semibold text-sm leading-5 hover:backdrop:brightness-90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" /> Upload Courses

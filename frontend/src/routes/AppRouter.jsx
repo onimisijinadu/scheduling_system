@@ -11,7 +11,7 @@ import { ProtectedRoute } from '../component/AuthProvider';
 import { Login } from '../pages/auth_page/login';
 import { Register } from '../pages/auth_page/register';
 import { CoursesPage } from '../pages/courses/CoursesPage';
-import { UploadCourse } from '../pages/courses/uploadCourse';
+import { CourseEnrolmentUpload } from '../pages/courses/uploadCourse';
 import { UserDashboard } from '../pages/dashboard/UserDashboard';
 import { DashboardLayout } from '../pages/dashboard_layout/DashboardLayout';
 import {
@@ -66,7 +66,10 @@ export const AppRouter = () => {
               />
             }
           >
-            <Route path="/courses/uploadCourse" element={<UploadCourse />} />
+            <Route
+              path="/dashboard/courses/uploadCourse"
+              element={<CourseEnrolmentUpload />}
+            />
           </Route>
 
           <Route
