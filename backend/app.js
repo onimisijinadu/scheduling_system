@@ -13,7 +13,7 @@ const statsRoutes = require("./routes/statsRoutes");
 const customError = require("./utils/customError");
 const generateTimeTableRoute = require("./routes/generateTimeTableRoute");
 const invigilationRoute = require("./routes/invigilationRoute");
-
+const nlpRoute = require("./routes/nlpRoutes");
 const app = express();
 
 const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
@@ -37,6 +37,7 @@ app.use("/api/v1/lecturers", lecturerRoutes);
 app.use("/api/v1/dashboardStats", statsRoutes);
 app.use("/api/v1/exam_timetable", generateTimeTableRoute);
 app.use("/api/v1/invigilation_roster", invigilationRoute);
+app.use("/api/v1/nlp-command", nlpRoute);
 
 // Node engine v5 replaces "*" with "{*path} "
 app.all("{*path}", (req, res, next) => {

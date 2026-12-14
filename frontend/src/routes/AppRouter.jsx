@@ -1,17 +1,25 @@
-import React from "react";
+import React from 'react';
 
-import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router';
 
-import { ProtectedRoute } from "../component/AuthProvider";
-import { Login } from "../pages/auth_page/login";
-import { Register } from "../pages/auth_page/register";
-import { CoursesPage } from "../pages/courses/CoursesPage";
-import { UserDashboard } from "../pages/dashboard/UserDashboard";
-import { DashboardLayout } from "../pages/dashboard_layout/DashboardLayout";
-import { InvigilationRoster } from "../pages/invigilation_roster/InvigilaionRosterPage";
-import { LecturersPage } from "../pages/lecturers/LecturersPage";
-import { MasterTimeTable } from "../pages/master_timetable/MasterTimetable";
-import { NlpCommandInterface } from "../pages/nlp_commands/NlpCommandInterface";
+import { ProtectedRoute } from '../component/AuthProvider';
+import { Login } from '../pages/auth_page/login';
+import { Register } from '../pages/auth_page/register';
+import { CoursesPage } from '../pages/courses/CoursesPage';
+import { UploadCourse } from '../pages/courses/uploadCourse';
+import { UserDashboard } from '../pages/dashboard/UserDashboard';
+import { DashboardLayout } from '../pages/dashboard_layout/DashboardLayout';
+import {
+  InvigilationRoster,
+} from '../pages/invigilation_roster/InvigilaionRosterPage';
+import { LecturersPage } from '../pages/lecturers/LecturersPage';
+import { MasterTimeTable } from '../pages/master_timetable/MasterTimetable';
+import { NlpCommandInterface } from '../pages/nlp_commands/NlpCommandInterface';
 
 export const AppRouter = () => {
   return (
@@ -50,6 +58,15 @@ export const AppRouter = () => {
             }
           >
             <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
+          </Route>
+          <Route
+            element={
+              <ProtectedRoute
+                allowedUser={["admin", "exam_officer", "lecturer"]}
+              />
+            }
+          >
+            <Route path="/courses/uploadCourse" element={<UploadCourse />} />
           </Route>
 
           <Route

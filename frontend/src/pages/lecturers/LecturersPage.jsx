@@ -1,12 +1,12 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
-import { toast } from "react-toastify";
+import { toast } from 'react-toastify';
 
-import { API_ENDPOINTS } from "../../config/api";
-import { useFetch } from "../../fetch/useFetch";
-import { DutiesTable } from "./components/DutiesTable";
-import { Header } from "./components/LecturerHeader";
-import { Profile } from "./components/LecturerProfile";
+import { API_ENDPOINTS } from '../../config/api';
+import { useFetch } from '../../fetch/useFetch';
+import { DutiesTable } from './components/DutiesTable';
+import { Header } from './components/LecturerHeader';
+import { Profile } from './components/LecturerProfile';
 
 const schedule = [
   {
@@ -101,8 +101,8 @@ export const LecturersPage = () => {
 
   if (loadingFetch || loadingRoster) {
     return (
-      <div className="flex justify-center items-center m-auto w-full">
-        <span className="flex items-center rounded-full w-20 h-20 border-3 border-slate-300 border-t-accent animate-spin"></span>
+      <div className="flex justify-center items-center h-full">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }

@@ -1,13 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-import { SearchIcon } from "lucide-react";
-import { toast } from "react-toastify";
+import { SearchIcon } from 'lucide-react';
+import { toast } from 'react-toastify';
 
-import { Pagination } from "../../../component/Pagination";
-import { SelectOptions } from "../../../component/selectOption";
-import { Table, TableWrapper } from "../../../component/Table";
-import { API_ENDPOINTS } from "../../../config/api";
-import { useFetch } from "../../../fetch/useFetch";
+import { Pagination } from '../../../component/Pagination';
+import { SelectOptions } from '../../../component/selectOption';
+import {
+  Table,
+  TableWrapper,
+} from '../../../component/Table';
+import { API_ENDPOINTS } from '../../../config/api';
+import { useFetch } from '../../../fetch/useFetch';
 
 export const RosterTable = () => {
   const [searchDuty, setSearchDuty] = useState("");
@@ -89,6 +96,13 @@ export const RosterTable = () => {
     setSearchDuty(e.target.value);
   };
 
+  if (isRoosterLoading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
   return (
     <div className="w-full">
       <div className="flex flex-col sm:flex-row gap-4 w-full sm:justify-between sm:items-center pb-4 my-2">
@@ -146,136 +160,124 @@ export const RosterTable = () => {
         </div>
       </div>
 
-      {isRoosterLoading ? (
-        <div className="p-6 text-center text-sm text-slate-500">
-          Loading invigilation roster...
+      <TableWrapper>
+        <div className="flex gap-3 items-center justify-between py-5 px-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-[#0B1C30] font-inter font-semibold text-base leading-6">
+              Scheduled Exam Duty Allocations
+            </p>
+            <span className="text-[#3E4850] jetbrainsmono font-medium text-xs leading-4">
+              Faculty of Arts and Islamic Studies Examination Period
+            </span>
+          </div>
+          <div className="bg-[#DAE2FD] px-2.5 py-1 rounded-lg font-inter font-semibold text-xs leading-4 text-[#131B2E]">
+            showing {FilteredDuties.length === 0 ? 0 : startIndex + 1} to{" "}
+            {Math.min(endIndex, FilteredDuties.length)} of{" "}
+            {FilteredDuties.length} entries
+          </div>
         </div>
-      ) : (
-        <TableWrapper>
-          <div className="flex gap-3 items-center justify-between py-5 px-4">
-            <div className="flex flex-col gap-1">
-              <p className="text-[#0B1C30] font-inter font-semibold text-base leading-6">
-                Scheduled Exam Duty Allocations
-              </p>
-              <span className="text-[#3E4850] jetbrainsmono font-medium text-xs leading-4">
-                Faculty of Arts and Islamic Studies Examination Period
-              </span>
-            </div>
-            <div className="bg-[#DAE2FD] px-2.5 py-1 rounded-lg font-inter font-semibold text-xs leading-4 text-[#131B2E]">
-              showing {FilteredDuties.length === 0 ? 0 : startIndex + 1} to{" "}
-              {Math.min(endIndex, FilteredDuties.length)} of{" "}
-              {FilteredDuties.length} entries
-            </div>
-          </div>
-          <Table>
-            <thead>
-              <tr className="bg-[#F8FAFC] border-y border-y-[#CBD5E1] text-left text-text-h font-sans font-bold text-xs leading-4 tracking-wide">
-                <td className="px-3 py-3 text-wrap whitespace-nowrap">
-                  DATE & SESSION
+        <Table>
+          <thead>
+            <tr className="bg-[#F8FAFC] border-y border-y-[#CBD5E1] text-left text-text-h font-sans font-bold text-xs leading-4 tracking-wide">
+              <td className="px-3 py-3 text-wrap whitespace-nowrap">
+                DATE & SESSION
+              </td>
+              <td className="px-4 py-3 whitespace-wrap">COURSE</td>
+              <td className="px-4 py-3 whitespace-nowrap">VENUE & CAPACITY</td>
+              <td className="px-4 py-3 whitespace-nowrap">LEAD INVIGILATOR</td>
+              <td className="px-4 py-3 whitespace-nowrap">ASSISTING STAFF</td>
+            </tr>
+          </thead>
+          <tbody>
+            {DisplayDuties.map((duty, index) => (
+              <tr
+                key={`${duty.course_id}-${duty.hall_id}-${index}`}
+                className={`text-left align-top ${
+                  DisplayDuties.length - 1 === index
+                    ? ""
+                    : "border-b border-b-border"
+                }`}
+              >
+                {/* Date & Session */}
+                <td className="px-4 py-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-text font-inter font-semibold text-xs">
+                      {new Date(duty.exam_date).toLocaleDateString("en-CA")}
+                    </p>
+                    <span className="bg-[#DCE9FF] px-2 py-0.5 rounded text-[11px] text-[#0B1C30] w-fit">
+                      {duty.session_time}
+                    </span>
+                  </div>
                 </td>
-                <td className="px-4 py-3 whitespace-wrap">COURSE</td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  VENUE & CAPACITY
+
+                {/* Course & Level */}
+                <td className="px-4 py-3">
+                  <div className="flex flex-col gap-0.5">
+                    <p className="text-[#00658D] jetbrainsmono font-semibold text-sm">
+                      {duty.course_code}
+                    </p>
+                    <p className="font-inter font-medium text-xs text-[#0B1C30]">
+                      {duty.course_title}
+                    </p>
+                  </div>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  LEAD INVIGILATOR
+
+                {/* Venue & Capacity */}
+                <td className="px-4 py-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="font-inter font-semibold text-xs text-[#0B1C30]">
+                      {duty.hall_name}
+                    </p>
+                    <span className="text-[#3E4850] font-inter font-medium text-[10px] bg-[#E5EEFF] px-2 py-0.5 rounded w-fit">
+                      Cap: {duty.exam_capacity}
+                    </span>
+                  </div>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">ASSISTING STAFF</td>
-              </tr>
-            </thead>
-            <tbody>
-              {DisplayDuties.map((duty, index) => (
-                <tr
-                  key={`${duty.course_id}-${duty.hall_id}-${index}`}
-                  className={`text-left align-top ${
-                    DisplayDuties.length - 1 === index
-                      ? ""
-                      : "border-b border-b-border"
-                  }`}
-                >
-                  {/* Date & Session */}
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="text-text font-inter font-semibold text-xs">
-                        {new Date(duty.exam_date).toLocaleDateString("en-CA")}
-                      </p>
-                      <span className="bg-[#DCE9FF] px-2 py-0.5 rounded text-[11px] text-[#0B1C30] w-fit">
-                        {duty.session_time}
-                      </span>
-                    </div>
-                  </td>
 
-                  {/* Course & Level */}
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-0.5">
-                      <p className="text-[#00658D] jetbrainsmono font-semibold text-sm">
-                        {duty.course_code}
-                      </p>
-                      <p className="font-inter font-medium text-xs text-[#0B1C30]">
-                        {duty.course_title}
-                      </p>
-                    </div>
-                  </td>
+                {/* Lead Invigilator */}
+                <td className="px-4 py-3 font-inter font-semibold text-xs text-[#0B1C30]">
+                  {duty.lead_invigilator ? (
+                    duty.lead_invigilator
+                  ) : (
+                    <span className="text-gray-400 italic">Unassigned</span>
+                  )}
+                </td>
 
-                  {/* Venue & Capacity */}
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-inter font-semibold text-xs text-[#0B1C30]">
-                        {duty.hall_name}
-                      </p>
-                      <span className="text-[#3E4850] font-inter font-medium text-[10px] bg-[#E5EEFF] px-2 py-0.5 rounded w-fit">
-                        Cap: {duty.exam_capacity}
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* Lead Invigilator */}
-                  <td className="px-4 py-3 font-inter font-semibold text-xs text-[#0B1C30]">
-                    {duty.lead_invigilator ? (
-                      duty.lead_invigilator
+                {/* Assisting Staff */}
+                <td className="px-4 py-3">
+                  <div className="flex flex-col gap-1">
+                    {duty.assisting_lecturers &&
+                    duty.assisting_lecturers.length > 0 ? (
+                      duty.assisting_lecturers.map((staff, idx) => (
+                        <div
+                          key={idx}
+                          className="px-2 py-0.5 bg-[#E5EEFF] text-[#0B1C30] font-inter font-medium text-[11px] rounded w-fit"
+                        >
+                          {staff.name}
+                        </div>
+                      ))
                     ) : (
-                      <span className="text-gray-400 italic">Unassigned</span>
+                      <span className="text-gray-400 italic text-xs">None</span>
                     )}
-                  </td>
-
-                  {/* Assisting Staff */}
-                  <td className="px-4 py-3">
-                    <div className="flex flex-col gap-1">
-                      {duty.assisting_lecturers &&
-                      duty.assisting_lecturers.length > 0 ? (
-                        duty.assisting_lecturers.map((staff, idx) => (
-                          <div
-                            key={idx}
-                            className="px-2 py-0.5 bg-[#E5EEFF] text-[#0B1C30] font-inter font-medium text-[11px] rounded w-fit"
-                          >
-                            {staff.name}
-                          </div>
-                        ))
-                      ) : (
-                        <span className="text-gray-400 italic text-xs">
-                          None
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-          <div className="flex justify-between items-center whitespace-nowrap gap-4 py-3 px-4 bg-[#F8FAFC] border-t border-t-[#CBD5E1]">
-            <div className="font-sans regular text-sm leading-5 text-text-h">
-              showing {FilteredDuties.length === 0 ? 0 : startIndex + 1} to{" "}
-              {Math.min(endIndex, FilteredDuties.length)} of{" "}
-              {FilteredDuties.length} duties assignments
-            </div>
-            <Pagination
-              page={currentPage}
-              totalPage={totalPages}
-              onChange={(value) => setCurrentPage(value)}
-            />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+        <div className="flex justify-between items-center whitespace-nowrap gap-4 py-3 px-4 bg-[#F8FAFC] border-t border-t-[#CBD5E1]">
+          <div className="font-sans regular text-sm leading-5 text-text-h">
+            showing {FilteredDuties.length === 0 ? 0 : startIndex + 1} to{" "}
+            {Math.min(endIndex, FilteredDuties.length)} of{" "}
+            {FilteredDuties.length} duties assignments
           </div>
-        </TableWrapper>
-      )}
+          <Pagination
+            page={currentPage}
+            totalPage={totalPages}
+            onChange={(value) => setCurrentPage(value)}
+          />
+        </div>
+      </TableWrapper>
     </div>
   );
 };

@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const dashboardStarts = require("../Controllers/dashboardStarts");
+const dashboardStarts = require("../controllers/dashboardStarts");
 
 const auth = require("../middleware/auth");
 

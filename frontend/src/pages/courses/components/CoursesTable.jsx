@@ -1,23 +1,40 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-import { Edit2, PlusIcon, Trash2 } from "lucide-react";
-import { toast } from "react-toastify";
+import {
+  Edit2,
+  PlusIcon,
+  Trash2,
+} from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { toast } from 'react-toastify';
 
-import { Button } from "../../../component/Button";
-import { FormInputs, FormWrapper, Modal } from "../../../component/Modal";
-import { Overlay } from "../../../component/Overly";
-import { Pagination } from "../../../component/Pagination";
-import { SelectOptions } from "../../../component/selectOption";
-import { Table, TableWrapper } from "../../../component/Table";
-import { API_ENDPOINTS } from "../../../config/api";
+import { Button } from '../../../component/Button';
+import {
+  FormInputs,
+  FormWrapper,
+  Modal,
+} from '../../../component/Modal';
+import { Overlay } from '../../../component/Overly';
+import { Pagination } from '../../../component/Pagination';
+import { SelectOptions } from '../../../component/selectOption';
+import {
+  Table,
+  TableWrapper,
+} from '../../../component/Table';
+import { API_ENDPOINTS } from '../../../config/api';
 import {
   PostRequest,
   useDeleteRequest,
   usePutRequest,
-} from "../../../fetch/postRequest";
-import { useFetch } from "../../../fetch/useFetch";
+} from '../../../fetch/postRequest';
+import { useFetch } from '../../../fetch/useFetch';
 
 export const CoursesTable = () => {
+  const navigate = useNavigate();
   // 1. Fetch Courses
   const {
     data: courses,
@@ -284,12 +301,20 @@ export const CoursesTable = () => {
               </SelectOptions>
             </div>
           </div>
-          <div className="flex text-center items-center">
+          <div className="flex flex-col sm:flex-row gap-3 text-center items-center">
             <Button
               onClick={handleAddCourse}
               className="flex  text-center items-center gap-1 bg-accent text-bg rounded-sm px-4 py-2 font-sans font-semibold text-sm leading-5 hover:backdrop:brightness-90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" /> Add Course
+            </Button>
+            <Button
+              onClick={() =>
+                handleUploadCourses(navigate("/courses/uploadCourse"))
+              }
+              className="flex  text-center items-center gap-1 bg-accent text-bg rounded-sm px-4 py-2 font-sans font-semibold text-sm leading-5 hover:backdrop:brightness-90 transition-colors"
+            >
+              <PlusIcon className="w-4 h-4" /> Upload Courses
             </Button>
           </div>
         </div>

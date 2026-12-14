@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const hallController = require("../Controllers/hallController");
+const hallController = require("../controllers/hallController");
 
 const auth = require("../middleware/auth");
 

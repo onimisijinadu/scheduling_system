@@ -1,6 +1,6 @@
 const express = require("express");
 
-const departmentController = require("../Controllers/departmentsController");
+const departmentController = require("../controllers/departmentsController");
 
 const auth = require("../middleware/auth");
 

@@ -21,15 +21,25 @@ export const PostRequest = (dataUrl) => {
         }),
       });
 
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const err = new Error(
+          result?.message || `HTTP error! status: ${response.status}`,
+        );
+        err.status = response.status;
+        err.violations = result?.data?.violations || [];
+        err.parsedIntent = result?.data?.parsed_intent || null;
+        throw err;
+      }
+
       if (!response.ok) {
         throw new Error(
           error.message, // || `HTTP error! status: ${response.status}`,
         );
       }
 
-      const result = await response.json();
-
-      setData([result, ...data]);
+      setData((prevData) => [result, ...prevData]);
       return result;
     } catch (error) {
       setError(error.message);

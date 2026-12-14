@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   GENERATE_TIMETABLE: `${BASEURL}/exam_timetable/generate`,
   INVIGILATION_ROOSTER: `${BASEURL}/invigilation_roster`,
   ME: `${BASEURL}/auth/me`,
+  NLP_COMMAND: `${BASEURL}/nlp-command`,
 };
 
 export default BASEURL;
