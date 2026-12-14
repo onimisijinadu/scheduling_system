@@ -35,7 +35,10 @@ const detectSemester = (rows, filename, explicitSemester) => {
   }
   const topText = [
     filename || "",
-    ...rows.slice(0, 6).flat().map((c) => String(c || "")),
+    ...rows
+      .slice(0, 6)
+      .flat()
+      .map((c) => String(c || "")),
   ]
     .join(" ")
     .toLowerCase();
@@ -134,7 +137,10 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
   const coursesList = Array.from(courseMap.values());
   if (coursesList.length === 0) {
     return next(
-      new customError("No valid course enrolment rows found in the sheet.", 400),
+      new customError(
+        "No valid course enrolment rows found in the sheet.",
+        400,
+      ),
     );
   }
 
