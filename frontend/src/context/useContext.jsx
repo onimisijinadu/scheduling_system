@@ -1,7 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 
-import { API_ENDPOINTS } from "../config/api";
-import { useFetch } from "../fetch/useFetch";
+import { API_ENDPOINTS } from '../config/api';
+import { useFetch } from '../fetch/useFetch';
 
 export const AuthContext = createContext();
 
@@ -12,42 +17,53 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const [error, setError] = useState("");
 
-  const controller = new AbortController();
-
   useEffect(() => {
+    const controller = new AbortController();
+    let isMounted = true;
+
     const getCurrentUser = async () => {
       try {
-        const response = await fetch(
-          API_ENDPOINTS.ME,
-          {
-            method: "GET",
-            headers: {
-              "content-type": `application/json`,
-            },
-            credentials: "include",
+        setError("");
+
+        const response = await fetch(API_ENDPOINTS.ME, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
           },
-          { signal: controller.signal },
-        );
+          credentials: "include",
+          signal: controller.signal,
+        });
 
         if (response.ok) {
           const result = await response.json();
-          setUser(result.body.user);
 
-          console.log(user);
+          if (isMounted) {
+            setUser(result.body.user);
+          }
+        } else if (response.status === 401) {
+          if (isMounted) setUser(null);
         } else {
-          setUser(null);
+          throw new Error(`Authentication check failed: ${response.status}`);
         }
-      } catch (error) {
-        if (error.name === "AbortError") {
-          setError(error.message);
+      } catch (err) {
+        if (err.name !== "AbortError" && isMounted) {
+          console.error("Auth check error:", err);
+          setError(err.message);
           setUser(null);
         }
       } finally {
-        setIsAuthenticating(false);
+        if (isMounted) {
+          setIsAuthenticating(false);
+        }
       }
     };
 
     getCurrentUser();
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, []);
 
   return (

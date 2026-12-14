@@ -17,7 +17,8 @@ const nlpRoute = require("./routes/nlpRoutes");
 const courseUploadRoutes = require("./routes/courseUploadRoutes");
 const app = express();
 
-const allowedOrigin = process.env.FRONTEND_URL;
+const allowedOrigin =
+  process.env.FRONTEND_URL || "https://frontend-theta-mocha-35.vercel.app";
 
 app.use(
   cors({

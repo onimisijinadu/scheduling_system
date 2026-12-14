@@ -73,11 +73,7 @@ export const AppRouter = () => {
           </Route>
 
           <Route
-            element={
-              <ProtectedRoute
-                allowedUser={["admin", "exam_officer", "lecturer"]}
-              />
-            }
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
           >
             <Route
               path="/dashboard/MasterTimeTable"
