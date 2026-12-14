@@ -1,7 +1,10 @@
-import { Navigate, Outlet } from "react-router";
-import { toast } from "react-toastify";
+import {
+  Navigate,
+  Outlet,
+} from 'react-router';
+import { toast } from 'react-toastify';
 
-import { useAuth } from "../context/useContext";
+import { useAuth } from '../context/useContext';
 
 export const ProtectedRoute = ({ allowedUser }) => {
   const { user, setUser, isAuthenticating, error } = useAuth();
@@ -15,7 +18,6 @@ export const ProtectedRoute = ({ allowedUser }) => {
   }
 
   if (!user) {
-    toast.error("Not logged in! Please login to continue.");
     return <Navigate to="/login" replace />;
   }
 
