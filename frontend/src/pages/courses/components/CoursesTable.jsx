@@ -195,7 +195,7 @@ export const CoursesTable = () => {
         toast.success("Course updated successfully!");
         refetchData();
       } else {
-        const res = await postCourse(formData);
+        const res = await postCourse("courses", formData);
         const newCourse = res.data.courses || res.data;
         setCourses((prev) => [newCourse, ...prev]);
         refetchData();

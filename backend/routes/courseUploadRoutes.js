@@ -24,12 +24,13 @@ const upload = multer({
   },
 });
 
-router.post(
-  "/upload-enrolment",
-  auth.protect,
-  auth.restrictedTo("admin", "exam_officer"),
-  upload.single("file"),
-  courseUploadController.uploadCoursesFromExcel,
-);
+router
+  .route("/")
+  .post(
+    auth.protect,
+    auth.restrictedTo("admin", "exam_officer"),
+    upload.single("file"),
+    courseUploadController.uploadCoursesFromExcel,
+  );
 
 module.exports = router;

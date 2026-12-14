@@ -1,11 +1,28 @@
-import { useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 
 import { Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 
-export const CourseEnrolmentUpload = ({ endpointUrl, onUploaded }) => {
+import { API_ENDPOINTS } from '../../config/api';
+import { PostRequest } from '../../fetch/postRequest';
+
+export const CourseEnrolmentUpload = ({ onUploaded }) => {
   const [file, setFile] = useState(null);
-  const [uploading, setUploading] = useState(false);
+
+  const {
+    postData,
+    isLoading: uploading,
+    error: uploadError,
+  } = PostRequest(API_ENDPOINTS.COURSES_UPLOAD);
+
+  useEffect(() => {
+    if (uploadError) {
+      toast.error(uploadError);
+    }
+  }, [uploadError]);
 
   const handleUpload = async (e) => {
     e.preventDefault();
@@ -17,26 +34,15 @@ export const CourseEnrolmentUpload = ({ endpointUrl, onUploaded }) => {
     const formData = new FormData();
     formData.append("file", file);
 
-    setUploading(true);
     try {
-      const res = await fetch(endpointUrl, {
-        method: "POST",
-        credentials: "include",
-        body: formData, // Do NOT set Content-Type manually; browser sets multipart boundary
-      });
+      const result = await postData("total_courses", formData);
+      if (!result) return;
 
-      const result = await res.json();
-      if (!res.ok) {
-        throw new Error(result?.message || "Failed to upload enrolment file");
-      }
-
-      toast.success(result.message);
+      toast.success(result.message || "Courses synced successfully!");
       setFile(null);
       if (onUploaded) onUploaded(result.data);
     } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setUploading(false);
+      toast.error(err?.message || "Failed to upload enrolment file");
     }
   };
 
@@ -44,7 +50,7 @@ export const CourseEnrolmentUpload = ({ endpointUrl, onUploaded }) => {
     <form onSubmit={handleUpload} className="flex flex-wrap items-center gap-3">
       <input
         type="file"
-        accept=".xlsx,.xls"
+        accept=".xlsx,.xls, .csv"
         onChange={(e) => setFile(e.target.files?.[0] || null)}
         className="text-sm file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:bg-[#EFF4FF] file:text-[#00658D] file:font-medium cursor-pointer"
       />
