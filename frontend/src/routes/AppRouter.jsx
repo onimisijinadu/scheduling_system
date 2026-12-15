@@ -19,6 +19,7 @@ import {
 } from '../pages/invigilation_roster/InvigilaionRosterPage';
 import { LecturersPage } from '../pages/lecturers/LecturersPage';
 import { MasterTimeTable } from '../pages/master_timetable/MasterTimetable';
+import TimetableDoc from '../pages/master_timetable/TimetableDoc';
 import { NlpCommandInterface } from '../pages/nlp_commands/NlpCommandInterface';
 
 export const AppRouter = () => {
@@ -78,6 +79,14 @@ export const AppRouter = () => {
             <Route
               path="/dashboard/MasterTimeTable"
               element={<MasterTimeTable />}
+            />
+          </Route>
+          <Route
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
+          >
+            <Route
+              path="/dashboard/timetable/export"
+              element={<TimetableDoc />}
             />
           </Route>
 

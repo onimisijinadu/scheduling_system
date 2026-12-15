@@ -1,13 +1,23 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from 'react';
 
-import { Link, useLocation, useNavigate } from "react-router";
-import { toast } from "react-toastify";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from 'react-router';
+import { toast } from 'react-toastify';
 
-import { FormInputs, FormWrapper } from "../../component/Modal";
-import { API_ENDPOINTS } from "../../config/api";
-import { useAuth } from "../../context/useContext";
-import { PostRequest } from "../../fetch/postRequest";
-import { useFetch } from "../../fetch/useFetch";
+import {
+  FormInputs,
+  FormWrapper,
+} from '../../component/Modal';
+import { API_ENDPOINTS } from '../../config/api';
+import { useAuth } from '../../context/useContext';
+import { PostRequest } from '../../fetch/postRequest';
+import { useFetch } from '../../fetch/useFetch';
 
 const initialFormState = {
   first_name: "",
@@ -43,7 +53,7 @@ export const Register = () => {
 
   const [formData, setFormData] = useState(initialFormState);
 
-  const isAdmin = location.pathname.includes("/admin");
+  const isAdmin = location.pathname.includes("/register/admin");
 
   const isLoading = registerIsLoading || fetchLoading;
 
@@ -76,6 +86,8 @@ export const Register = () => {
       const response = await register("user", payload);
 
       const registeredUser = response.data.user || response.data;
+      localStorage.setItem("user", JSON.stringify(registeredUser));
+      localStorage.setItem("token", response.token);
 
       if (typeof close === "function") close();
       toast.success("Registeration successful..");

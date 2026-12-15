@@ -77,11 +77,6 @@ exports.createUser = asyncErrorHandler(async (req, res, next) => {
     return next(new customError("A user with this email already exists", 409));
   }
 
-  if (existUser.rows.length > 0) {
-    const error = customError("User already exist", 400);
-    return next(error);
-  }
-
   const client = await pool.connect();
 
   try {
@@ -144,7 +139,7 @@ exports.createUser = asyncErrorHandler(async (req, res, next) => {
     return res.status(201).json({
       status: "success",
       message: "Registration successful",
-      token,
+      token: token,
       data: {
         user: newUser,
         lecturer: lecturerData,
@@ -264,13 +259,14 @@ exports.loginUser = asyncErrorHandler(async (req, res, next) => {
   if (typeof cookie_Options !== "undefined") {
     res.cookie("token", token, cookie_Options);
   }
+  const { password_harsh, failed_attempts, lock_until, ...safeUser } = user;
 
   return res.status(200).json({
     status: "success",
     message: "Logged in successfully",
-    token,
+    token: token,
     data: {
-      user: user,
+      user: safeUser,
     },
   });
 });

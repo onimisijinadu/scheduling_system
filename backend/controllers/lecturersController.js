@@ -99,7 +99,6 @@ exports.getLecturerById = AsyncErrorHandler(async (req, res, next) => {
   });
 });
 
-
 exports.getMyProfile = AsyncErrorHandler(async (req, res, next) => {
   const query = `
     SELECT
@@ -113,6 +112,7 @@ exports.getMyProfile = AsyncErrorHandler(async (req, res, next) => {
     JOIN users u ON u.id = l.user_id
     WHERE l.user_id = $1
   `;
+
   const result = await pool.query(query, [req.user.id]);
 
   if (result.rows.length === 0) {

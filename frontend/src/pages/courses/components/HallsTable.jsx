@@ -352,7 +352,7 @@ export const HallsTable = () => {
                 htmlFor={"hall_name"}
                 name={"hall_name"}
                 type={"text"}
-                placeholder={"Introduction to Computer science"}
+                placeholder={"Theatre A"}
                 value={formData.hall_name}
                 onChange={handleChange}
               />
@@ -410,7 +410,7 @@ export const HallsTable = () => {
                 </select>
               </div>
               <Button type="submit">
-                {editingHallsId ? "Update Course" : "Add Course"}
+                {editingHallsId ? "Update Hall" : "Add Hall"}
               </Button>
             </FormWrapper>
           </Modal>
@@ -428,7 +428,7 @@ export const HallsTable = () => {
           >
             <div className="flex flex-col gap-2 items-center w-fit p-4 bg-white">
               <p className="text-red-600 font-semibold text-sm">
-                Are you sure you want to delete this course?
+                Are you sure you want to delete this hall?
               </p>
               <div className="flex gap-5 justify-center items-center w-full">
                 <button

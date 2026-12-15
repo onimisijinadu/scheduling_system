@@ -1,33 +1,11 @@
-import { PrintIcon } from "../../../component/Icons";
+import { useNavigate } from 'react-router';
 
-const sessions = [
-  {
-    session: "2027/2028",
-    semester: "Semester II",
-  },
-  {
-    session: "2027/2028",
-    semester: "Semester I",
-  },
-  {
-    session: "2026/2027",
-    semester: "Semester II",
-  },
-  {
-    session: "2026/2027",
-    semester: "Semester I",
-  },
-  {
-    session: "2025/2026",
-    semester: "Semester II",
-  },
-  {
-    session: "2025/2026",
-    semester: "Semester I",
-  },
-];
+import { PrintIcon } from '../../../component/Icons';
 
 export const TimetableHeader = () => {
+  const navigate = useNavigate();
+
+  const handleDownload = () => navigate("/dashboard/timetable/export");
   return (
     <div className="flex justify-between items-left md:items-center flex-wrap lg:flex-nowrap gap-3 ">
       <div className="w-full max-w-[500px]">
@@ -44,6 +22,7 @@ export const TimetableHeader = () => {
         <div className="bg-[#FFFFFF] hover:bg-black/5 border border-[#BDC8D1] rounded-lg">
           <button
             type="download"
+            onClick={handleDownload}
             className="flex gap-2 items-center px-3 py-2 w-full"
           >
             <PrintIcon className="w-3 h-3" />

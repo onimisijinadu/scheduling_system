@@ -1,14 +1,23 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from 'react';
 
-import { Link, useNavigate } from "react-router";
-import { toast } from "react-toastify";
+import {
+  Link,
+  useNavigate,
+} from 'react-router';
+import { toast } from 'react-toastify';
 
-import { FormInput, FormWrapper } from "../../component/form";
-import { SelectOptions } from "../../component/selectOption";
-import { API_ENDPOINTS } from "../../config/api";
-import { useAuth } from "../../context/useContext";
-import { PostRequest } from "../../fetch/postRequest";
-import InputValidator from "../../utils/InputValidator";
+import {
+  FormInput,
+  FormWrapper,
+} from '../../component/form';
+import { SelectOptions } from '../../component/selectOption';
+import { API_ENDPOINTS } from '../../config/api';
+import { useAuth } from '../../context/useContext';
+import { PostRequest } from '../../fetch/postRequest';
+import InputValidator from '../../utils/InputValidator';
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -70,6 +79,8 @@ export const Login = () => {
       const loggedInUser = response.data.user || response.data.users;
 
       setUser(loggedInUser);
+      localStorage.setItem("user", JSON.stringify(loggedInUser));
+      localStorage.setItem("token", response.token);
       navigate("/dashboard");
       toast.success("Welcome...");
     } catch (err) {

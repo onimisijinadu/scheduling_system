@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -8,51 +9,81 @@ import {
 import { API_ENDPOINTS } from '../config/api';
 import { useFetch } from '../fetch/useFetch';
 
-export const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
+
+const getValidToken = () => {
+  const token = localStorage.getItem("token");
+  if (!token || token === "undefined" || token === "null") {
+    return null;
+  }
+  return token;
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const [error, setError] = useState("");
 
+  const logout = useCallback(() => {
+    localStorage.removeItem("token");
+    setUser(null);
+    setError("");
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
-    let isMounted = true;
+    const savedToken = getValidToken();
 
     const getCurrentUser = async () => {
+      setIsAuthenticating(true);
+      setError("");
+
       try {
-        setError("");
+        const headers = {
+          "Content-Type": "application/json",
+        };
+
+        if (savedToken) {
+          headers.Authorization = `Bearer ${savedToken}`;
+        }
 
         const response = await fetch(API_ENDPOINTS.ME, {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          cache: "no-store",
+          headers,
           credentials: "include",
           signal: controller.signal,
         });
 
-        if (response.ok) {
-          const result = await response.json();
+        if (response.status === 401 || response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          setUser(null);
+          return;
+        }
 
-          if (isMounted) {
-            setUser(result.body.user);
-          }
-        } else if (response.status === 401) {
-          if (isMounted) setUser(null);
-        } else {
-          throw new Error(`Authentication check failed: ${response.status}`);
+        if (!response.ok) {
+          setUser(null);
+          return;
+        }
+
+        const text = await response.text();
+        const result = text ? JSON.parse(text) : null;
+        const currentUser =
+          result?.data?.user ?? result?.body?.user ?? result?.user ?? null;
+
+        setUser(currentUser);
+        if (currentUser) {
+          localStorage.setItem("user", JSON.stringify(currentUser));
         }
       } catch (err) {
-        if (err.name !== "AbortError" && isMounted) {
-          console.error("Auth check error:", err);
-          setError(err.message);
-          setUser(null);
-        }
+        if (err.name === "AbortError") return;
+        setError(err.message || "Failed to authenticate user");
+        setUser(null);
       } finally {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setIsAuthenticating(false);
         }
       }
@@ -60,37 +91,50 @@ export const AuthProvider = ({ children }) => {
 
     getCurrentUser();
 
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
+    return () => controller.abort();
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticating, error, setUser }}>
+    <AuthContext.Provider
+      value={{ user, isAuthenticating, error, setUser, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
-export const timetableContext = createContext();
+export const TimetableContext = createContext(null);
 
-export const usetimetable = () => useContext(timetableContext);
+export const useTimetable = () => useContext(TimetableContext);
+// Keep alias if existing components call usetimetable()
+export const usetimetable = useTimetable;
 
 export const TimetableProvider = ({ children }) => {
   const {
     data: getTimetable,
     error: fetchError,
     isLoading: timetableLoading,
+    refetchData,
     refreshData,
   } = useFetch(API_ENDPOINTS.TIMETABLE, "timetable");
 
-  const timeTable = Array.isArray(getTimetable) ? getTimetable : [];
+  const timeTable = Array.isArray(getTimetable)
+    ? getTimetable
+    : Array.isArray(getTimetable?.schedules)
+      ? getTimetable.schedules
+      : [];
+
   return (
-    <timetableContext.Provider
-      value={{ timeTable, fetchError, timetableLoading, refreshData }}
+    <TimetableContext.Provider
+      value={{
+        timeTable,
+        fetchError,
+        timetableLoading,
+        refreshData: refreshData || refetchData,
+        refetchData: refetchData || refreshData,
+      }}
     >
       {children}
-    </timetableContext.Provider>
+    </TimetableContext.Provider>
   );
 };

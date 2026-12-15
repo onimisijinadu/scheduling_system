@@ -7,16 +7,16 @@ import { Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { API_ENDPOINTS } from '../../config/api';
-import { PostRequest } from '../../fetch/postRequest';
+import { uploadFile } from '../../fetch/uploadFile';
 
 export const CourseEnrolmentUpload = ({ onUploaded }) => {
   const [file, setFile] = useState(null);
 
   const {
-    postData,
+    postFile,
     isLoading: uploading,
     error: uploadError,
-  } = PostRequest(API_ENDPOINTS.COURSES_UPLOAD);
+  } = uploadFile(API_ENDPOINTS.COURSES_UPLOAD);
 
   useEffect(() => {
     if (uploadError) {
@@ -35,7 +35,7 @@ export const CourseEnrolmentUpload = ({ onUploaded }) => {
     formData.append("file", file);
 
     try {
-      const result = await postData("total_courses", formData);
+      const result = await postFile("total_courses", formData);
       if (!result) return;
 
       toast.success(result.message || "Courses synced successfully!");
