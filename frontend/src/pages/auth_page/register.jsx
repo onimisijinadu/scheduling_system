@@ -72,7 +72,7 @@ export const Register = () => {
       return toast.error("Passwords do not match");
     }
 
-    if (!formData.department_id) {
+    if (!isAdmin && !formData.department_id) {
       return toast.error("Please select a department");
     }
 
@@ -256,30 +256,34 @@ export const Register = () => {
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            {/* Department Select Dropdown from DB */}
-            <div className="flex flex-col gap-1 w-full">
-              <label
-                htmlFor="department_id"
-                className="text-xs font-bold text-slate-600"
-              >
-                Department
-              </label>
-              <select
-                id="department_id"
-                name="department_id"
-                value={formData.department_id}
-                onChange={handleChange}
-                className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
-              >
-                <option value="">Select Department</option>
-                {Array.isArray(departments) &&
-                  departments.map((dept) => (
-                    <option key={dept.id} value={dept.id}>
-                      {dept.department_name} — {dept.code}
-                    </option>
-                  ))}
-              </select>
-            </div>
+            {!isAdmin &&
+              {
+                /* Department Select Dropdown from DB */
+              }(
+                <div className="flex flex-col gap-1 w-full">
+                  <label
+                    htmlFor="department_id"
+                    className="text-xs font-bold text-slate-600"
+                  >
+                    Department
+                  </label>
+                  <select
+                    id="department_id"
+                    name="department_id"
+                    value={formData.department_id}
+                    onChange={handleChange}
+                    className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
+                  >
+                    <option value="">Select Department</option>
+                    {Array.isArray(departments) &&
+                      departments.map((dept) => (
+                        <option key={dept.id} value={dept.id}>
+                          {dept.department_name} — {dept.code}
+                        </option>
+                      ))}
+                  </select>
+                </div>,
+              )}
 
             {/* Status Select */}
             <div className="flex flex-col gap-1 w-full">
