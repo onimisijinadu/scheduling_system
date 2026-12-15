@@ -55,7 +55,6 @@ exports.createUser = asyncErrorHandler(async (req, res, next) => {
     !title ||
     !email ||
     !password ||
-    !department_id ||
     !lecturer_rank
   ) {
     return next(
