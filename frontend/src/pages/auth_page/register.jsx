@@ -51,6 +51,14 @@ export const Register = () => {
     error: registerError,
   } = PostRequest(API_ENDPOINTS.REGISTER);
 
+  const departmentList = Array.isArray(departments)
+    ? departments
+    : Array.isArray(departments?.department)
+      ? departments.department
+      : Array.isArray(departments?.departments)
+        ? departments.departments
+        : [];
+
   const [formData, setFormData] = useState(initialFormState);
 
   const isAdmin = location.pathname.includes("/register/admin");
@@ -272,7 +280,7 @@ export const Register = () => {
                 className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
               >
                 <option value="">Select Department</option>
-                {departments.map((dept) => (
+                {departmentList.map((dept) => (
                   <option key={dept.id} value={dept.id}>
                     {dept.department_name} — {dept.code}
                   </option>
