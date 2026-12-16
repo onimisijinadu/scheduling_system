@@ -1,10 +1,10 @@
-import { Menu } from "lucide-react";
+import { Menu } from 'lucide-react';
 
-import { UserIcon } from "./Icons";
+import { UserIcon } from './Icons';
 
 export const TopBar = ({ toggleSideBar, isOpen }) => {
   return (
-    <div className="flex flex-row justify-between items-center w-full h-[73px] px-3 sm:pl-4 sm:pr-8 py-4 lg:px-8 bg-bg border-b border-b-signin-color2">
+    <div className="flex flex-row no-print justify-between items-center w-full h-[73px] px-3 sm:pl-4 sm:pr-8 py-4 lg:px-8 bg-bg border-b border-b-signin-color2">
       <div className="flex gap-3 ">
         <Menu
           className={`lg:hidden cursor-pointer ${isOpen ? "hidden" : "block"}`}

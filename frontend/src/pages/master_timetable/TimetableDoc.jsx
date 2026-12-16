@@ -94,6 +94,15 @@ const extractInvigilatorNames = (item) => {
   return [];
 };
 
+const chunkArray = (arr, size) => {
+  const safeSize = Math.max(1, Number(size) || 7);
+  const pages = [];
+  for (let i = 0; i < arr.length; i += safeSize) {
+    pages.push(arr.slice(i, i + safeSize));
+  }
+  return pages;
+};
+
 export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
   const location = useLocation();
   const { timeTable, timetableLoading, fetchError } = useTimetable();
@@ -123,6 +132,7 @@ export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
   }, [semesterLabel, location.state, firstRow]);
 
   const [semester, setSemester] = useState(derivedSemester);
+  const [datesPerPage, setDatesPerPage] = useState(7);
 
   useEffect(() => {
     setSemester(derivedSemester);
@@ -200,6 +210,11 @@ export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
     return Array.from(dateMap.values());
   }, [sourceData]);
 
+  const pages = useMemo(
+    () => chunkArray(groupedDates, datesPerPage),
+    [groupedDates, datesPerPage],
+  );
+
   if (timetableLoading) {
     return (
       <div className="timetable-wrapper">
@@ -244,7 +259,14 @@ export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
           marginBottom: "16px",
         }}
       >
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "16px",
+            alignItems: "center",
+          }}
+        >
           <label style={{ fontSize: "14px", fontWeight: 500 }}>
             Semester:{" "}
             <select
@@ -262,6 +284,27 @@ export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
               <option value="SECOND">SECOND</option>
             </select>
           </label>
+
+          <label style={{ fontSize: "14px", fontWeight: 500 }}>
+            Dates per A4 page:{" "}
+            <select
+              value={datesPerPage}
+              onChange={(e) => setDatesPerPage(Number(e.target.value))}
+              style={{
+                marginLeft: "6px",
+                padding: "6px 10px",
+                border: "1px solid #cbd5e1",
+                borderRadius: "6px",
+                background: "#fff",
+              }}
+            >
+              <option value={5}>5 dates</option>
+              <option value={6}>6 dates</option>
+              <option value={7}>7 dates</option>
+              <option value={8}>8 dates</option>
+              <option value={10}>10 dates</option>
+            </select>
+          </label>
         </div>
 
         <button
@@ -277,63 +320,81 @@ export default function TimetableDoc({ rows, sessionLabel, semesterLabel }) {
             fontWeight: "bold",
           }}
         >
-          Print / Download PDF
+          Print / Download PDF ({pages.length}{" "}
+          {pages.length === 1 ? "page" : "pages"})
         </button>
       </div>
 
-      {/* The Printable Document */}
+      {/* Multi-Page Printable Document */}
       <div className="timetable-document" id="printable-timetable">
-        <div className="timetable-header">
-          <h1>
-            {derivedSession} SESSION – {semester} SEMESTER
-          </h1>
-          <h2>FINAL EXAMINATIONS TIMETABLE</h2>
-        </div>
+        {pages.map((pageDateGroups, pageIndex) => (
+          <section key={`page-${pageIndex + 1}`} className="timetable-page">
+            {pageIndex === 0 && (
+              <div className="timetable-header">
+                <h1>
+                  {derivedSession} SESSION – {semester} SEMESTER
+                </h1>
+                <h2>FINAL EXAMINATIONS TIMETABLE</h2>
+              </div>
+            )}
 
-        <table className="official-table">
-          <thead>
-            <tr>
-              <th className="col-date">DATE</th>
-              <th className="col-time">TIME</th>
-              <th className="col-courses">COURSES</th>
-              <th className="col-enrol">ENROL.</th>
-              <th className="col-venue">VENUE</th>
-              <th className="col-invig">INVIGILATORS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groupedDates.map((dateGroup) => {
-              const { day, formatted } = formatDateParts(
-                dateGroup.dateKey,
-                dateGroup.dayOfWeek,
-              );
-              const span = dateGroup.slots.length;
-
-              return dateGroup.slots.map((entry, idx) => (
-                <tr key={`${dateGroup.dateKey}-${entry.slot}-${idx}`}>
-                  {idx === 0 && (
-                    <td rowSpan={span} className="col-date cell-center">
-                      {day}
-                      {day && formatted && <br />}
-                      {formatted}
-                    </td>
-                  )}
-                  <td className="col-time cell-center">{entry.slot}</td>
-                  <td className="col-courses">
-                    {entry.courses.map((line, lineIdx) => (
-                      <span key={lineIdx} className="course-line">
-                        {line}
-                      </span>
-                    ))}
-                  </td>
-                  <td className="col-enrol">{entry.totalEnrol}</td>
-                  <td className="col-venue">{entry.venues}</td>
-                  <td className="col-invig">{entry.invigilators}</td>
+            <table className="official-table">
+              <thead>
+                <tr>
+                  <th className="col-date">DATE</th>
+                  <th className="col-time">TIME</th>
+                  <th className="col-courses">COURSES</th>
+                  <th className="col-enrol">ENROL.</th>
+                  <th className="col-venue">VENUE</th>
+                  <th className="col-invig">INVIGILATORS</th>
                 </tr>
-              ));
-            })}
-          </tbody>
-        </table>
+              </thead>
+              {pageDateGroups.map((dateGroup) => {
+                const { day, formatted } = formatDateParts(
+                  dateGroup.dateKey,
+                  dateGroup.dayOfWeek,
+                );
+                const span = dateGroup.slots.length;
+
+                return (
+                  <tbody key={dateGroup.dateKey} className="date-group-tbody">
+                    {dateGroup.slots.map((entry, idx) => (
+                      <tr key={`${dateGroup.dateKey}-${entry.slot}-${idx}`}>
+                        {idx === 0 && (
+                          <td rowSpan={span} className="col-date cell-center">
+                            {day}
+                            {day && formatted && <br />}
+                            {formatted}
+                          </td>
+                        )}
+                        <td className="col-time cell-center">{entry.slot}</td>
+                        <td className="col-courses">
+                          {entry.courses.map((line, lineIdx) => (
+                            <span key={lineIdx} className="course-line">
+                              {line}
+                            </span>
+                          ))}
+                        </td>
+                        <td className="col-enrol">{entry.totalEnrol}</td>
+                        <td className="col-venue">{entry.venues}</td>
+                        <td className="col-invig">{entry.invigilators}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+
+            <div className="page-footer">
+              <span>
+                {derivedSession} Session • {semester} Semester
+              </span>
+              <span>
+                Page {pageIndex + 1} of {pages.length}
+              </span>
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
