@@ -43,8 +43,7 @@ export const useFetch = (dataUrl, itemKey) => {
 
         const result = await res.json();
 
-        setData(Array.isArray(result) ? result : result?.data?.[itemKey] || []);
-        console.log(data);
+        setData(Array.isArray(result) ? result : result?.data?.[itemKey]);
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Fetch Error:", error.message);

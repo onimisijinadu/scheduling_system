@@ -43,21 +43,13 @@ export const Register = () => {
     error: fetchError,
     isLoading: fetchLoading,
     // setData: setDepartment,
-  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "department");
 
   const {
     postData: register,
     isLoading: registerIsLoading,
     error: registerError,
   } = PostRequest(API_ENDPOINTS.REGISTER);
-
-  const departmentList = Array.isArray(departments)
-    ? departments
-    : Array.isArray(departments?.department)
-      ? departments.department
-      : Array.isArray(departments?.departments)
-        ? departments.departments
-        : [];
 
   const [formData, setFormData] = useState(initialFormState);
 
@@ -280,11 +272,12 @@ export const Register = () => {
                 className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
               >
                 <option value="">Select Department</option>
-                {departmentList.map((dept) => (
-                  <option key={dept.id} value={dept.id}>
-                    {dept.department_name} — {dept.code}
-                  </option>
-                ))}
+                {Array.isArray(departments) &&
+                  departments.map((dept) => (
+                    <option key={dept.id} value={dept.id}>
+                      {dept.department_name} — {dept.code}
+                    </option>
+                  ))}
               </select>
             </div>
             ,{/* Status Select */}
