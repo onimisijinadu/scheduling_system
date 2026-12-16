@@ -272,12 +272,11 @@ export const Register = () => {
                 className="rounded border border-[#BDC8D1] bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-accent"
               >
                 <option value="">Select Department</option>
-                {Array.isArray(departments) &&
-                  departments.map((dept) => (
-                    <option key={dept.id} value={dept.id}>
-                      {dept.department_name} — {dept.code}
-                    </option>
-                  ))}
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.id}>
+                    {dept.department_name} — {dept.code}
+                  </option>
+                ))}
               </select>
             </div>
             ,{/* Status Select */}
