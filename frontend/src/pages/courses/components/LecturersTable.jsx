@@ -37,7 +37,7 @@ export const LecturersTable = () => {
     data: departments,
     error: departments_error,
     isLoading: departmentError,
-  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "department");
 
   const [selectedAvailability, setSelectedAvailability] = useState("all");
   const [selectedDepartment, setSelectedDepartment] = useState("all");
