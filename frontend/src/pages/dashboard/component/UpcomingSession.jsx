@@ -1,10 +1,13 @@
-import { usetimetable } from "../../../context/useContext";
-import { parseBlockDate } from "../../../utils/ParseDate";
+import { useState } from 'react';
+
+import { usetimetable } from '../../../context/useContext';
+import { parseBlockDate } from '../../../utils/ParseDate';
 
 export const UpcomingSessions = () => {
   const { timeTable, fetchError, timetableLoading, refreshData } =
     usetimetable();
 
+  const [viewAll, setViewAll] = useState(false);
   // useEffect(() => {
   //   refreshData;
   // }, []);
@@ -22,6 +25,14 @@ export const UpcomingSessions = () => {
       s.exam_date.split("T")[0] <= tomorrow,
   );
 
+  const handleClick = () => {
+    setViewAll((prev) => !prev);
+  };
+
+  const finalSession = viewAll
+    ? upcomingSessions
+    : upcomingSessions.slice(0, 3);
+
   // console.log("TODAY:", today);
   // console.log("TOMORROW:", tomorrow);
 
@@ -31,7 +42,9 @@ export const UpcomingSessions = () => {
   // );
 
   if (timetableLoading) {
-    return <p className="w-full">Loading examination sessions...</p>;
+    return (
+      <p className="w-full animate-pulse">Loading examination sessions...</p>
+    );
   }
 
   if (fetchError) {
@@ -48,12 +61,15 @@ export const UpcomingSessions = () => {
         <p className="font-sans font-semibold text-base leading-6 text-text">
           Upcoming Sessions
         </p>
-        <button className="cursor-pointer bg-none border-0 text-xs font-sans font-bold leading-4 tracking-[0.6px] text-[#00658D]">
-          View All
+        <button
+          onClick={handleClick}
+          className="cursor-pointer bg-none border-0 text-xs font-sans font-bold leading-4 tracking-[0.6px] text-[#00658D]"
+        >
+          {viewAll ? "Show Less" : "View All"}
         </button>
       </header>
       <div className="rounded-xs border border-border flex flex-col">
-        {upcomingSessions.map((item, index) => {
+        {finalSession.map((item, index) => {
           const { month, day } = parseBlockDate(item.exam_date);
           //   console.log(month, day);
           return (

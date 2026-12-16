@@ -20,6 +20,7 @@ export const API_ENDPOINTS = {
   ME: `${BASEURL}/auth/me`,
   NLP_COMMAND: `${BASEURL}/nlp-command`,
   COURSES_UPLOAD: `${BASEURL}/course-upload`,
+  RECENT_ADJUSTMENT: `${BASEURL}/algorithm-adjustments?limit=20`,
 };
 
 export default BASEURL;

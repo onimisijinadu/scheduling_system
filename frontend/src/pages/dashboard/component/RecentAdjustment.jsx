@@ -1,35 +1,69 @@
-const Adjustment = [
-  {
-    id: 1,
-    time_stamp: "08:42:11",
-    entity: "CSC401",
-    action: "Shifted from Hall A to Hall C (Capacity constraint)",
-    source: "System (Greedy)",
-  },
-  {
-    id: 2,
-    time_stamp: "08:41:05",
-    entity: "MTH202",
-    action: "Invigilator unassined (Dr. Smith sick leave)",
-    source: "Admin Override",
-  },
-  {
-    id: 3,
-    time_stamp: "08:35:59",
-    entity: "ENG101",
-    action: "Locked to Friday Morning slot",
-    source: "NLP Command",
-  },
-  {
-    id: 4,
-    time_stamp: "08:30:00",
-    entity: "Global",
-    action: "Initiated full re-balance routine",
-    source: "System Cron",
-  },
-];
+import { useEffect } from 'react';
+
+import { toast } from 'react-toastify';
+
+import { API_ENDPOINTS } from '../../../config/api';
+import { useFetch } from '../../../fetch/useFetch';
+
+// const Adjustment = [
+//   {
+//     id: 1,
+//     time_stamp: "08:42:11",
+//     entity: "CSC401",
+//     action: "Shifted from Hall A to Hall C (Capacity constraint)",
+//     source: "System (Greedy)",
+//   },
+//   {
+//     id: 2,
+//     time_stamp: "08:41:05",
+//     entity: "MTH202",
+//     action: "Invigilator unassined (Dr. Smith sick leave)",
+//     source: "Admin Override",
+//   },
+//   {
+//     id: 3,
+//     time_stamp: "08:35:59",
+//     entity: "ENG101",
+//     action: "Locked to Friday Morning slot",
+//     source: "NLP Command",
+//   },
+//   {
+//     id: 4,
+//     time_stamp: "08:30:00",
+//     entity: "Global",
+//     action: "Initiated full re-balance routine",
+//     source: "System Cron",
+//   },
+// ];
 
 export const RecentAdjustment = () => {
+  const {
+    data: adjustment,
+    error: fetchEror,
+    isLoading: loadingAdjustments,
+  } = useFetch(API_ENDPOINTS.RECENT_ADJUSTMENT, "adjustments");
+
+  useEffect(() => {
+    const activeErorr = fetchEror;
+
+    if (activeErorr) {
+      toast.error(activeErorr);
+    }
+  }, [fetchEror]);
+
+  if (loadingAdjustments) {
+    return (
+      <p className="w-full animate-pulse">Loading recent adjustments...</p>
+    );
+  }
+
+  if (!adjustment) {
+    return <p className="w-full">Failed to load recent adjustments.</p>;
+  }
+
+  if (adjustment.length === 0) {
+    return <p className="w-full">No recent adjustment.</p>;
+  }
   return (
     <div className="w-full">
       <header className="pb-2">
@@ -49,12 +83,12 @@ export const RecentAdjustment = () => {
               </tr>
             </thead>
             <tbody className="jetbrainsmono font-medium text-sm leading-4 text-text-h">
-              {Adjustment.map((item, index) => (
+              {adjustment.map((item, index) => (
                 <tr
                   key={item.id}
-                  className={`${index === Adjustment.length - 1 ? "" : "border-b border-b-border"}`}
+                  className={`${index === adjustment.length - 1 ? "" : "border-b border-b-border"}`}
                 >
-                  <td className="py-4 px-3">{item.time_stamp}</td>
+                  <td className="py-4 px-3">{item.occurred_at}</td>
                   <td className="py-4 px-3">{item.entity}</td>
                   <td className="py-4 px-3">{item.action}</td>
                   <td className="py-4 px-3">{item.source}</td>

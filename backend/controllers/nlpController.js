@@ -3,6 +3,7 @@ const pool = require("../config/database");
 const AsyncErrorHandler = require("../utils/asyncErrorHandler");
 const customError = require("../utils/customError");
 const validateTimetable = require("../utils/validateTimetable");
+const { logAlgorithmAdjustment } = require("../utils/algorithmAdjustments"); // wherever you saved the helper
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -197,6 +198,8 @@ Lecturers: ${JSON.stringify(lecturersRes.rows)}
   try {
     await client.query("BEGIN");
 
+    let adjustmentLog = null;
+
     if (parsed.action === "SWAP_COURSES") {
       const courseA = coursesRes.rows.find(
         (c) =>
@@ -269,6 +272,12 @@ Lecturers: ${JSON.stringify(lecturersRes.rows)}
         "UPDATE invigilation_assignments SET exam_date = $1, session_time = $2, hall_id = $3 WHERE course_id = $4",
         [slotB.exam_date, slotB.session_time, slotB.hall_id, courseA.id],
       );
+      adjustmentLog = {
+        entity: `${courseA.course_code} / ${courseB.course_code}`,
+        action: `Swapped ${courseA.course_code} (${slotA.exam_date} ${slotA.session_time}) with ${courseB.course_code} (${slotB.exam_date} ${slotB.session_time})`,
+        source: "NLP Command",
+        rawCommand: command,
+      };
     }
 
     if (
@@ -346,6 +355,19 @@ Lecturers: ${JSON.stringify(lecturersRes.rows)}
           iVals,
         );
       }
+
+      const changes = [];
+      if (parsed.target_date) changes.push(`date to ${parsed.target_date}`);
+      if (parsed.target_session)
+        changes.push(`session to ${parsed.target_session}`);
+      if (hall) changes.push(`hall to ${hall.hall_code}`);
+
+      adjustmentLog = {
+        entity: course.course_code,
+        action: `${parsed.action === "CHANGE_HALL" ? "Shifted" : "Rescheduled"} ${changes.join(", ")}${parsed.reason ? ` (${parsed.reason})` : ""}`,
+        source: "NLP Command",
+        rawCommand: command,
+      };
     }
 
     if (parsed.action === "SWAP_INVIGILATOR") {
@@ -385,6 +407,19 @@ Lecturers: ${JSON.stringify(lecturersRes.rows)}
           404,
         );
       }
+      const oldName =
+        lecturersRes.rows.find((l) => Number(l.id) === oldLecId)?.name ||
+        `Lecturer #${oldLecId}`;
+      const newName =
+        lecturersRes.rows.find((l) => Number(l.id) === newLecId)?.name ||
+        `Lecturer #${newLecId}`;
+
+      adjustmentLog = {
+        entity: course.course_code,
+        action: `Swapped invigilator from ${oldName} to ${newName}`,
+        source: "NLP Command",
+        rawCommand: command,
+      };
     }
 
     const [updatedSchedules, allCourses, allHalls, updatedInvigilations] =
@@ -413,6 +448,11 @@ Lecturers: ${JSON.stringify(lecturersRes.rows)}
         message: `Command rejected: ${extractViolationMessage(audit.violations?.[0])}`,
         data: { parsed_intent: parsed, violations: formattedViolations },
       });
+    }
+
+    let savedAdjustment = null;
+    if (adjustmentLog) {
+      savedAdjustment = await logAlgorithmAdjustment(client, adjustmentLog);
     }
 
     await client.query("COMMIT");
