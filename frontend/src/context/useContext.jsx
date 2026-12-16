@@ -38,24 +38,28 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const controller = new AbortController();
     const savedToken = getValidToken();
+    const isAuthPage = AUTH_ROUTES.includes(window.location.pathname);
+
+    // Skip /auth/me when on login/register or when no token is stored
+    if (!savedToken || isAuthPage) {
+      localStorage.removeItem("user");
+      setUser(null);
+      setIsAuthenticating(false);
+      return () => controller.abort();
+    }
 
     const getCurrentUser = async () => {
       setIsAuthenticating(true);
       setError("");
 
       try {
-        const headers = {
-          "Content-Type": "application/json",
-        };
-
-        if (savedToken) {
-          headers.Authorization = `Bearer ${savedToken}`;
-        }
-
         const response = await fetch(API_ENDPOINTS.ME, {
           method: "GET",
           cache: "no-store",
-          headers,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${savedToken}`,
+          },
           credentials: "include",
           signal: controller.signal,
         });
