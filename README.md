@@ -93,8 +93,8 @@ The frontend sends requests to API endpoints under `/api/v1`. The backend authen
 scheduling_system/
 ├── backend/
 │   ├── algorithm/
-│   │   ├── generate_exam_timetable.js  # Exam scheduling and invigilator allocation
-│   │   └── scheduleLecturers.js         # Lecturer-related scheduling logic
+│   │   └── generate_exam_timetable.js  # Exam scheduling and invigilator allocation
+│   │    
 │   ├── config/
 │   │   └── database.js                  # PostgreSQL connection pool
 │   ├── controllers/
