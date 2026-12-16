@@ -40,33 +40,33 @@ export const DepartmentsTable = () => {
     error: getError,
     isLoading: gettingData,
     setData: setDepartments,
-  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "departments");
-  // console.log(courses);
+  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "department");
+  // console.log(Departments);
 
-  // Add new hall
+  // Add new Departments
   const {
     postData: postDepartment,
     error: postError,
     isLoading: postIsLoading,
-  } = PostRequest(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = PostRequest(API_ENDPOINTS.DEPARTMENTS, "department");
 
   // edit Departments
   const {
     updateData: postUpdate,
     error: updateError,
     isLoading: updateLoading,
-  } = usePutRequest(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = usePutRequest(API_ENDPOINTS.DEPARTMENTS, "department");
 
-  // delete hall
+  // delete Departments
   const {
     deleteRecord: deleteDepartment,
     error: errorOnDelete,
     isLoading: deleting,
-  } = useDeleteRequest(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = useDeleteRequest(API_ENDPOINTS.DEPARTMENTS, "department");
 
   // initialForm State;
   const initialFormState = {
-    hall_name: "",
+    department_name: "",
     code: "",
   };
 
@@ -79,6 +79,7 @@ export const DepartmentsTable = () => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [departmentToDelete, setDepartmentToDelete] = useState(null);
+  const [error, setError] = useState("");
 
   //function to filter course by department and levels
   const FilteredDepartments = useMemo(() => {
@@ -105,7 +106,7 @@ export const DepartmentsTable = () => {
   useEffect(() => {
     const activeError = getError || updateError || errorOnDelete || postError;
     if (activeError) {
-      toast.error(activeError);
+      setError(activeError);
     }
   }, [getError, updateError, errorOnDelete, postError]);
 
@@ -127,10 +128,11 @@ export const DepartmentsTable = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      console.log(formData);
       if (editingDepartmentsId) {
         const res = await postUpdate(
           editingDepartmentsId,
-          "Departments",
+          "departments",
           formData,
         );
 
@@ -144,14 +146,14 @@ export const DepartmentsTable = () => {
         );
         toast.success("Department Succcessfully Updated!");
       } else {
-        const res = await postDepartment("Departments", formData);
+        const res = await postDepartment("departments", formData);
         const newDepartment =
           res.data.departments || res.data.department || res.data;
         setDepartments((prev) => [newDepartment, ...prev]);
         toast.success("Department Successfully Added");
       }
     } catch (err) {
-      toast.error(err.message || "Failed to add course");
+      toast.error(error);
     } finally {
       setIsOpen(false);
     }
@@ -184,7 +186,7 @@ export const DepartmentsTable = () => {
       toast.success(`${department.department_name} deleted successfully`);
       setIsConfirm(false);
     } catch (err) {
-      toast.error(err.message || "Failed to delete department");
+      toast.error(error);
     }
   };
   const handleChange = (e) => {

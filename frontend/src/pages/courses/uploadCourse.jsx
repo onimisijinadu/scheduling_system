@@ -4,12 +4,14 @@ import {
 } from 'react';
 
 import { Upload } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 
 import { API_ENDPOINTS } from '../../config/api';
 import { uploadFile } from '../../fetch/uploadFile';
 
 export const CourseEnrolmentUpload = ({ onUploaded }) => {
+  const navigate = useNavigate();
   const [file, setFile] = useState(null);
 
   const {
@@ -41,6 +43,7 @@ export const CourseEnrolmentUpload = ({ onUploaded }) => {
       toast.success(result.message || "Courses synced successfully!");
       setFile(null);
       if (onUploaded) onUploaded(result.data);
+      navigate("/dashboard/course_page");
     } catch (err) {
       toast.error(err?.message || "Failed to upload enrolment file");
     }

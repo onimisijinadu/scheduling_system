@@ -12,7 +12,7 @@ exports.getAllDepartments = asyncErrorHandler(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: {
-      departments: departments.rows,
+      department: departments.rows,
     },
   });
 });
@@ -28,7 +28,7 @@ exports.getDepartmentById = asyncErrorHandler(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: {
-      departments: departments.rows[0],
+      department: departments.rows[0],
     },
   });
 });
@@ -59,7 +59,7 @@ exports.createDepartments = asyncErrorHandler(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     data: {
-      departments: result.rows.length === 1 ? result.rows[0] : result.rows,
+      department: result.rows.length === 1 ? result.rows[0] : result.rows,
     },
   });
 });
@@ -67,7 +67,13 @@ exports.createDepartments = asyncErrorHandler(async (req, res, next) => {
 exports.updateDepartment = asyncErrorHandler(async (req, res, next) => {
   const { id } = req.params;
 
-  const { department_name, code } = req.body;
+  const data = req.body.departments || req.body.department || req.body;
+
+  const { department_name, code } = data;
+  console.log(
+    `"Department name: " ${department_name}`,
+    `"Department Code: " ${code}`,
+  );
 
   if (!department_name || !code) {
     const err = new customError("Please provide department name and code", 400);
@@ -84,10 +90,11 @@ exports.updateDepartment = asyncErrorHandler(async (req, res, next) => {
     status: "success",
     message: "Updated Successfully!.",
     data: {
-      departments: departments.rows[0],
+      department: departments.rows[0],
     },
   });
 });
+
 exports.deleteDepartment = asyncErrorHandler(async (req, res, next) => {
   const { id } = req.params;
 

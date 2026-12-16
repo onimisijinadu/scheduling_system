@@ -63,7 +63,7 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
     req.file.originalname,
     req.body?.semester,
   );
-  const defaultDepartmentId = Number(req.body?.department_id) || 7;
+  const explicitDeptId = Number(req.body?.department_id) || null;
   const createMissing =
     req.body?.createMissing === undefined
       ? true
@@ -151,6 +151,40 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
   try {
     await client.query("BEGIN");
 
+    // Load valid departments from DB instead of hardcoding an ID like 7
+    const deptRes = await client.query(
+      "SELECT id, code FROM departments ORDER BY id ASC",
+    );
+
+    if (deptRes.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return next(
+        new customError(
+          "No departments exist in the database. Please add a department first.",
+          400,
+        ),
+      );
+    }
+
+    const deptCodeMap = new Map(
+      deptRes.rows.map((d) => [String(d.code).toUpperCase().trim(), d.id]),
+    );
+
+    const hasValidExplicitDept =
+      explicitDeptId && deptRes.rows.some((d) => d.id === explicitDeptId);
+
+    const fallbackDeptId = hasValidExplicitDept
+      ? explicitDeptId
+      : deptRes.rows[0].id;
+
+    const resolveDepartmentId = (courseCode) => {
+      if (hasValidExplicitDept) {
+        return explicitDeptId;
+      }
+      const prefix = normalizeCode(courseCode).match(/^[A-Z]+/)?.[0] || "";
+      return deptCodeMap.get(prefix) || fallbackDeptId;
+    };
+
     const dbCoursesRes = await client.query(
       "SELECT id, course_code FROM courses",
     );
@@ -199,7 +233,7 @@ exports.uploadCoursesFromExcel = AsyncErrorHandler(async (req, res, next) => {
             inferCourseLevel(item.course_code),
             2,
             item.total_enrolled,
-            defaultDepartmentId,
+            resolveDepartmentId(item.course_code),
             semester,
             item.programmeCount >= 3, // Courses taken across 3+ programmes marked general
           ],
