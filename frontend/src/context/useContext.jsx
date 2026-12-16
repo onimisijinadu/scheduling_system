@@ -21,6 +21,8 @@ const getValidToken = () => {
   return token;
 };
 
+const AUTH_ROUTES = ["/login", "/register"];
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticating, setIsAuthenticating] = useState(true);
@@ -28,6 +30,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
     setError("");
   }, []);
@@ -110,13 +113,22 @@ export const useTimetable = () => useContext(TimetableContext);
 export const usetimetable = useTimetable;
 
 export const TimetableProvider = ({ children }) => {
+  const { user, isAuthenticating } = useAuth();
+
+  const isAuthPage = AUTH_ROUTES.includes(window.location.pathname);
+  const shouldFetchTimetable =
+    !isAuthenticating && Boolean(user) && !isAuthPage;
+
   const {
     data: getTimetable,
     error: fetchError,
     isLoading: timetableLoading,
     refetchData,
     refreshData,
-  } = useFetch(API_ENDPOINTS.TIMETABLE, "timetable");
+  } = useFetch(
+    shouldFetchTimetable ? API_ENDPOINTS.TIMETABLE : null,
+    "timetable",
+  );
 
   const timeTable = Array.isArray(getTimetable)
     ? getTimetable
@@ -128,8 +140,9 @@ export const TimetableProvider = ({ children }) => {
     <TimetableContext.Provider
       value={{
         timeTable,
-        fetchError,
-        timetableLoading,
+        fetchError: shouldFetchTimetable ? fetchError : null,
+        timetableLoading:
+          isAuthenticating || (shouldFetchTimetable && timetableLoading),
         refreshData: refreshData || refetchData,
         refetchData: refetchData || refreshData,
       }}
