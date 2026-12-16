@@ -23,8 +23,6 @@ export const useFetch = (dataUrl, itemKey) => {
     // Use AbortController to prevent race conditions & memory leaks
     const controller = new AbortController();
 
-
-
     const fetchData = async () => {
       try {
         setIsLoading(true);
@@ -32,16 +30,12 @@ export const useFetch = (dataUrl, itemKey) => {
         setError("");
 
         // const targetData = id? `${dataUrl.replace(/\/+$/, "")}/${id}` : dataUrl;
-        const res = await fetch(
-          `${dataUrl}`,
-          {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include", // Sends the cookie when fetching /courses
-            signal: controller.signal 
-          },
-
-        );
+        const res = await fetch(`${dataUrl}`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include", // Sends the cookie when fetching /courses
+          signal: controller.signal,
+        });
 
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
@@ -50,6 +44,7 @@ export const useFetch = (dataUrl, itemKey) => {
         const result = await res.json();
 
         setData(Array.isArray(result) ? result : result?.data?.[itemKey] || []);
+        console.log(data);
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Fetch Error:", error.message);
