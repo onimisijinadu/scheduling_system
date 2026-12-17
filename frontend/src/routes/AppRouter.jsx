@@ -20,6 +20,7 @@ import {
 import { LecturersPage } from '../pages/lecturers/LecturersPage';
 import { MasterTimeTable } from '../pages/master_timetable/MasterTimetable';
 import TimetableDoc from '../pages/master_timetable/TimetableDoc';
+import { History } from '../pages/nlp_commands/HistoryView';
 import { NlpCommandInterface } from '../pages/nlp_commands/NlpCommandInterface';
 
 export const AppRouter = () => {
@@ -39,11 +40,7 @@ export const AppRouter = () => {
           </Route>
 
           <Route
-            element={
-              <ProtectedRoute
-                allowedUser={["admin", "exam_officer", "lecturer"]}
-              />
-            }
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
           >
             <Route
               path="/dashboard/invigilation_roster"
@@ -61,11 +58,7 @@ export const AppRouter = () => {
             <Route path="/dashboard/Lecturers" element={<LecturersPage />} />
           </Route>
           <Route
-            element={
-              <ProtectedRoute
-                allowedUser={["admin", "exam_officer", "lecturer"]}
-              />
-            }
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
           >
             <Route
               path="/dashboard/courses/uploadCourse"
@@ -91,15 +84,19 @@ export const AppRouter = () => {
           </Route>
 
           <Route
-            element={
-              <ProtectedRoute
-                allowedUser={["admin", "exam_officer", "lecturer"]}
-              />
-            }
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
           >
             <Route
               path="/dashboard/nlp_command_interface"
               element={<NlpCommandInterface />}
+            />
+          </Route>
+          <Route
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
+          >
+            <Route
+              path="/dashboard/nlp_command_interface/adjustment_history"
+              element={<History />}
             />
           </Route>
 

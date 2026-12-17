@@ -13,51 +13,77 @@ import {
   useLocation,
 } from 'react-router';
 
+import { useAuth } from '../context/useContext';
+
+const normalizeRole = (role) =>
+  String(role || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, "_");
+
 const NavLinks = [
   {
     name: "Dashboard",
     path: "/dashboard/",
     icon: LayoutDashboardIcon,
+    roles: ["admin", "exam_officer", "lecturer"],
   },
   {
     name: "Courses",
     path: "/dashboard/course_page",
     icon: GraduationCap,
+    roles: ["admin", "exam_officer"],
   },
   {
-    name: "Lecturers",
+    name: "My Schedule",
     path: "/dashboard/Lecturers",
     icon: User2,
+    roles: ["lecturer", "admin", "exam_officer"],
   },
   {
     name: "Master Timetable",
     path: "/dashboard/MasterTimeTable",
     icon: Table,
+    roles: ["admin", "exam_officer"],
   },
   {
     name: "Invigilation Roster",
     path: "/dashboard/invigilation_roster",
     icon: UserSquare,
+    roles: ["admin", "exam_officer"],
   },
   {
     name: "NLP Commands",
     path: "/dashboard/nlp_command_interface",
     icon: CodeSquare,
+    roles: ["admin", "exam_officer"],
   },
 ];
 
 export const SideBar = ({ rel, isOpen, toggleSideBar, onLogout }) => {
   const location = useLocation();
+  const { user } = useAuth();
+
+  const userRole = normalizeRole(user?.role);
+
+  const visibleLinks = NavLinks.filter((link) => {
+    if (!link.roles || link.roles.length === 0) return true;
+    if (!userRole) return false;
+    return link.roles.includes(userRole);
+  });
 
   const handleClick = () => {
-    if (window.innerHeight < 1024) {
+    if (window.innerWidth < 1024) {
       toggleSideBar();
     }
   };
+
   return (
     <div
       ref={rel}
-      className={`fixed lg:static flex flex-col justify-between items-center h-dvh transform tarnsition-transform duration-300 z-10 w-[256px] bg-bg border-r border-r-[#BDC8D1] ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+      className={`fixed lg:static flex flex-col justify-between items-center h-dvh transform transition-transform duration-300 z-10 w-[256px] bg-bg border-r border-r-[#BDC8D1] ${
+        isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      }`}
     >
       <div className="gap-2 px-4 py-6 w-full">
         <div className="flex justify-between items-center w-full h-[64px] px-4 pb-8">
@@ -65,37 +91,38 @@ export const SideBar = ({ rel, isOpen, toggleSideBar, onLogout }) => {
             Exam Portal
           </p>
           <div
-            className={`flex items-center p-1 hover:bg-[#E5EEFF] cursor-pointer rounded-lg lg:hidden`}
+            className="flex items-center p-1 hover:bg-[#E5EEFF] cursor-pointer rounded-lg lg:hidden"
             onClick={toggleSideBar}
           >
             <XIcon className="w-5 h-5 text-accent" />
           </div>
         </div>
-        <div className="w-full">
-          {NavLinks.map((link, index) => {
-            const isOpen = location.pathname === link.path;
-            // location.pathname.startsWith(`${link.path}/`);
+        <div className="w-full flex flex-col gap-1">
+          {visibleLinks.map((link) => {
+            const isActive = location.pathname === link.path;
+            const Icon = link.icon;
+
             return (
-              <div
-                key={index}
-                className={`flex flex-col items-start gap-3 px-4 py-3 h-[44px] rounded-lg ${isOpen ? "bg-[#E5EEFF] text-[#00658D]" : "text-[#3E4850]"} w-full`}
+              <Link
+                key={link.path}
+                to={link.path}
                 onClick={handleClick}
+                className={`flex flex-row items-center gap-2 px-4 py-3 h-[44px] rounded-lg font-Inter text-sm leading-5 w-full ${
+                  isActive
+                    ? "bg-[#E5EEFF] text-[#00658D] font-medium"
+                    : "text-[#3E4850] hover:bg-slate-100"
+                }`}
               >
-                <Link
-                  to={link.path}
-                  className={`flex flex-row font-Inter gap-1 regular text-sm leading-5 w-full`}
-                >
-                  <link.icon className="w-4 h-4" />
-                  {link.name}
-                </Link>
-              </div>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{link.name}</span>
+              </Link>
             );
           })}
         </div>
       </div>
       <div
         onClick={onLogout}
-        className="flex flex-row items-center gap-2 w-full px-9 py-6 text-sm regular cursor-pointer text-[#3E4850]"
+        className="flex flex-row items-center gap-2 w-full px-9 py-6 text-sm cursor-pointer text-[#3E4850]"
       >
         <ArrowLeftSquare className="w-5 h-5" /> Logout
       </div>
