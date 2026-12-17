@@ -39,7 +39,9 @@ A full-stack final-year project for creating, validating, viewing, and adjusting
 - Master timetable display and printable timetable document
 - Lecturer-specific invigilation roster
 - Dashboard statistics and upcoming examination sessions
+- Dashboard history of recent timetable and invigilation adjustments
 - Natural-language timetable adjustments powered by Google Gemini
+- Printable, paginated master timetable document
 - Protected administrator and exam-officer operations
 - Persistent PostgreSQL storage
 
@@ -93,16 +95,18 @@ The frontend sends requests to API endpoints under `/api/v1`. The backend authen
 scheduling_system/
 ├── backend/
 │   ├── algorithm/
-│   │   └── generate_exam_timetable.js  # Exam scheduling and invigilator allocation
-│   │    
+│   │   ├── generate_exam_timetable.js  # Exam scheduling and hall allocation
+│   │   └── scheduleLecturers.js        # Lecturer and invigilator allocation
 │   ├── config/
 │   │   └── database.js                  # PostgreSQL connection pool
 │   ├── controllers/
+│   │   ├── adjustmentLogController.js  # Recent timetable adjustment history
 │   │   ├── authController.js            # Registration, login, logout, and current user
 │   │   ├── courseUploadController.js    # Excel course enrolment import
 │   │   ├── coursesController.js         # Course operations
 │   │   ├── dashboardStarts.js           # Dashboard statistics
 │   │   ├── departmentsController.js     # Department operations
+│   │   ├── errorController.js           # Centralized application error handling
 │   │   ├── examTimetableController.js   # Timetable generation and retrieval
 │   │   ├── hallController.js            # Examination hall operations
 │   │   ├── invigilationController.js    # Invigilation roster operations
@@ -111,6 +115,7 @@ scheduling_system/
 │   ├── middleware/
 │   │   └── auth.js                      # JWT protection and role restrictions
 │   ├── routes/
+│   │   ├── adjustmentLogRoutes.js
 │   │   ├── authRoutes.js
 │   │   ├── courseUploadRoutes.js
 │   │   ├── coursesRoutes.js
@@ -122,6 +127,7 @@ scheduling_system/
 │   │   ├── nlpRoutes.js
 │   │   └── statsRoutes.js
 │   ├── utils/
+│   │   ├── algorithmAdjustments.js      # Adjustment log persistence helper
 │   │   ├── asyncErrorHandler.js
 │   │   ├── customError.js
 │   │   └── validateTimetable.js         # Timetable constraint audit
@@ -140,6 +146,7 @@ scheduling_system/
 │   │   │   ├── auth_page/
 │   │   │   ├── courses/
 │   │   │   ├── dashboard/
+│   │   │   │   └── component/          # Dashboard cards and recent adjustments
 │   │   │   ├── invigilation_roster/
 │   │   │   ├── lecturers/
 │   │   │   ├── master_timetable/
@@ -148,6 +155,7 @@ scheduling_system/
 │   │   ├── utils/
 │   │   ├── App.jsx
 │   │   ├── main.jsx
+│   │   ├── PrintTimetable.css           # Print and paginated timetable styles
 │   │   └── index.css
 │   ├── package.json
 │   ├── vite.config.js
@@ -294,7 +302,7 @@ Supported actions include:
 - Changing an examination hall
 - Replacing an invigilator
 
-Each command requires an authenticated `admin` or `exam_officer` user and a valid Gemini API key.
+Successful and validated NLP changes are saved to the `algorithm_adjustments` table and displayed in the dashboard's recent-adjustment view. Each command requires an authenticated `admin` or `exam_officer` user and a valid Gemini API key.
 
 ## Excel Course Upload
 
@@ -331,6 +339,7 @@ All API routes use the `/api/v1` prefix.
 | Timetables | `/exam_timetable` | Retrieve or generate examination schedules |
 | Invigilation | `/invigilation_roster` | Retrieve complete or lecturer-specific rosters |
 | NLP commands | `/nlp-command` | Execute natural-language timetable adjustments |
+| Adjustment history | `/algorithm-adjustments` | Retrieve recent timetable and invigilation adjustments |
 
 Most operations require authentication. Schedule generation, course management, uploads, and NLP changes are restricted to `admin` and `exam_officer` roles.
 
@@ -345,6 +354,7 @@ The PostgreSQL database must provide the fields and relationships required by th
 - Halls and hall status/capacity
 - Examination schedules
 - Invigilation assignments
+- Algorithm and NLP adjustment history (`algorithm_adjustments`)
 
 Create the database with:
 
