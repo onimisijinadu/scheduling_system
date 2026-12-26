@@ -37,7 +37,7 @@ export const LecturerModal = ({
   const [selectedCourseToAdd, setSelectedCourseToAdd] = useState("");
 
   // 3. Find active user safely
-  const activeUser = Lecturers.find((user) => user.lecturer_id === lecturerId);
+  const activeUser = Lecturers.find((user) => user.user_id === lecturerId);
 
   if (!activeUser) {
     return (

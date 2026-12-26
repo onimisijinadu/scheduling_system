@@ -221,7 +221,7 @@ export const DepartmentsTable = () => {
                 <option value="all">All Departments</option>
                 {Array.isArray(Departments) &&
                   Departments.map((c, idx) => (
-                    <option key={idx} value={c.id}>
+                    <option key={idx} value={c.department_name}>
                       {c.department_name} - {c.code}
                     </option>
                   ))}

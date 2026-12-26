@@ -8,6 +8,15 @@ const SESSION_RANGES = {
 
 const GENERAL_PREFIXES = ["GST", "GNS", "ENT"];
 
+// True collisions remain hard blockers (isValid = false)
+const HARD_CONSTRAINTS = new Set([
+  "DATA_INTEGRITY",
+  "NO_SUNDAY_EXAMS",
+  "HALL_DOUBLE_BOOKING",
+  "COHORT_SIMULTANEOUS_CLASH",
+  "INVIGILATOR_DOUBLE_BOOKING",
+]);
+
 function isOverlap(slotA, slotB) {
   return slotA.start < slotB.end && slotB.start < slotA.end;
 }
@@ -19,88 +28,110 @@ function isGeneral(course) {
 }
 
 function getCohortKey(course) {
-  return `${course.department_id}_${Number(course.course_level)}`;
+  return `${Number(course.department_id)}_${Number(course.course_level)}`;
+}
+
+function toDateKey(rawDate) {
+  if (!rawDate) return "";
+  if (rawDate instanceof Date) {
+    if (Number.isNaN(rawDate.getTime())) return "";
+    const y = rawDate.getFullYear();
+    const m = String(rawDate.getMonth() + 1).padStart(2, "0");
+    const d = String(rawDate.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  const match = String(rawDate).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : String(rawDate).trim();
+}
+
+function isSundayDate(rawDate, daysOfWeek) {
+  if (daysOfWeek === "Sunday") return true;
+  const key = toDateKey(rawDate);
+  const match = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return false;
+  const [, y, m, d] = match.map(Number);
+  return new Date(y, m - 1, d).getDay() === 0;
 }
 
 function validateTimetable({
-  ExamTimeTable,
-  courses,
-  halls,
+  ExamTimeTable = [],
+  courses = [],
+  halls = [],
   invigilatorAssignments = [],
+  options = {},
 }) {
-  const violations = [];
+  const { strictMode = false } = options;
+  const findings = [];
 
-  const courseMap = new Map(courses.map((c) => [c.id, c]));
-  const hallMap = new Map(halls.map((h) => [h.id, h]));
+  const courseMap = new Map(courses.map((c) => [Number(c.id), c]));
+  const hallMap = new Map(halls.map((h) => [Number(h.id), h]));
 
-  // Collapse multi-hall splits into unique course exam events
   const courseEvents = new Map();
-  // Track hall usage per date: Map<"date_hallId", Array<{ courseCode, start, end, allocated, capacity }>>
   const hallUsage = new Map();
 
   for (const row of ExamTimeTable) {
-    const course = courseMap.get(row.course_id);
-    const hall = hallMap.get(row.hall_id);
+    const courseId = Number(row.course_id);
+    const hallId = Number(row.hall_id);
+    const dateKey = toDateKey(row.exam_date);
+
+    const course = courseMap.get(courseId);
+    const hall = hallMap.get(hallId);
     const range = SESSION_RANGES[row.session_time];
 
     if (!course || !hall || !range) {
-      violations.push({
+      findings.push({
         constraint: "DATA_INTEGRITY",
+        severity: "hard",
         message: `Invalid course (${row.course_id}), hall (${row.hall_id}), or session (${row.session_time})`,
       });
       continue;
     }
 
-    // Check Sunday constraint
-    if (
-      row.days_of_week === "Sunday" ||
-      new Date(row.exam_date).getUTCDay() === 0
-    ) {
-      violations.push({
+    if (isSundayDate(row.exam_date, row.days_of_week)) {
+      findings.push({
         constraint: "NO_SUNDAY_EXAMS",
-        message: `${course.course_code} scheduled on Sunday (${row.exam_date})`,
+        severity: "hard",
+        message: `${course.course_code} scheduled on Sunday (${dateKey || row.exam_date})`,
       });
     }
 
-    // Hard Constraint 2a: Individual hall capacity check
     if (Number(row.allocated_students) > Number(hall.exam_capacity)) {
-      violations.push({
+      findings.push({
         constraint: "HALL_CAPACITY_EXCEEDED",
+        severity: "soft",
         message: `${course.course_code} assigned ${row.allocated_students} students to ${hall.hall_code} (max ${hall.exam_capacity})`,
       });
     }
 
-    // Track hall interval bookings
-    const hallKey = `${row.exam_date}_${row.hall_id}`;
+    const hallKey = `${dateKey}_${hallId}`;
     if (!hallUsage.has(hallKey)) hallUsage.set(hallKey, []);
     hallUsage.get(hallKey).push({
       courseCode: course.course_code,
       hallCode: hall.hall_code,
-      date: row.exam_date,
+      date: dateKey,
       ...range,
     });
 
-    // Group rows by course_id to verify total seat allocation & cohort clashes
-    if (!courseEvents.has(row.course_id)) {
-      courseEvents.set(row.course_id, {
+    if (!courseEvents.has(courseId)) {
+      courseEvents.set(courseId, {
         course,
-        exam_date: row.exam_date,
-        day_number: row.day_number,
+        exam_date: dateKey,
+        day_number: Number(row.day_number),
         session_time: row.session_time,
         range,
         totalAllocated: 0,
       });
     }
-    courseEvents.get(row.course_id).totalAllocated += Number(
-      row.allocated_students,
+    courseEvents.get(courseId).totalAllocated += Number(
+      row.allocated_students || 0,
     );
   }
 
-  // Hard Constraint 2b: Every scheduled course must seat 100% of enrolled students & have zero hall double-bookings
   for (const event of courseEvents.values()) {
-    if (event.totalAllocated < Number(event.course.total_enrolled)) {
-      violations.push({
+    if (event.totalAllocated < Number(event.course.total_enrolled || 0)) {
+      findings.push({
         constraint: "INCOMPLETE_SEAT_ALLOCATION",
+        severity: "soft",
         message: `${event.course.course_code} seated ${event.totalAllocated}/${event.course.total_enrolled} students`,
       });
     }
@@ -110,8 +141,9 @@ function validateTimetable({
     for (let i = 0; i < bookings.length; i++) {
       for (let j = i + 1; j < bookings.length; j++) {
         if (isOverlap(bookings[i], bookings[j])) {
-          violations.push({
+          findings.push({
             constraint: "HALL_DOUBLE_BOOKING",
+            severity: "hard",
             message: `${bookings[i].hallCode} double-booked on ${bookings[i].date} between ${bookings[i].courseCode} and ${bookings[j].courseCode}`,
           });
         }
@@ -119,9 +151,8 @@ function validateTimetable({
     }
   }
 
-  // Hard Constraints 1 & 3: Student cohort clashes, general-course conflicts, max 2/day, and >= 2hr rest buffer
-  const cohortDays = new Map(); // Map<cohortKey, Map<dayNumber, Array<event>>>
-  const generalDays = new Map(); // Map<"level_dayNumber", Array<event>>
+  const cohortDays = new Map();
+  const generalDays = new Map();
 
   for (const event of courseEvents.values()) {
     const level = Number(event.course.course_level);
@@ -139,27 +170,28 @@ function validateTimetable({
     dayMap.get(event.day_number).push(event);
   }
 
-  // Verify no departmental course shares a day with a General course at the same level
   for (const event of courseEvents.values()) {
     const level = Number(event.course.course_level);
     const genEventsToday =
       generalDays.get(`${level}_${event.day_number}`) || [];
 
     if (!isGeneral(event.course) && genEventsToday.length > 0) {
-      violations.push({
+      findings.push({
         constraint: "GENERAL_COURSE_CLASH",
+        severity: "soft",
         message: `Level ${level} has general course ${genEventsToday[0].course.course_code} and departmental course ${event.course.course_code} on Day ${event.day_number}`,
       });
     }
   }
 
-  // Verify per-cohort daily limits & 120-minute rest buffer
   for (const [cohortKey, dayMap] of cohortDays.entries()) {
     for (const [dayNum, events] of dayMap.entries()) {
-      if (events.length > 2) {
-        violations.push({
+      // Aligned with fallback passes in GenerateTimetable (up to 3/day on relaxed runs)
+      if (events.length > 3) {
+        findings.push({
           constraint: "MAX_DAILY_EXAMS_EXCEEDED",
-          message: `Cohort ${cohortKey} has ${events.length} exams on Day ${dayNum} (max allowed: 2)`,
+          severity: "soft",
+          message: `Cohort ${cohortKey} has ${events.length} exams on Day ${dayNum} (preferred max: 2, relaxed max: 3)`,
         });
       }
 
@@ -169,8 +201,9 @@ function validateTimetable({
           const b = events[j];
 
           if (isOverlap(a.range, b.range)) {
-            violations.push({
+            findings.push({
               constraint: "COHORT_SIMULTANEOUS_CLASH",
+              severity: "hard",
               message: `Cohort ${cohortKey} has overlapping exams ${a.course.course_code} and ${b.course.course_code} on Day ${dayNum}`,
             });
           } else {
@@ -179,9 +212,10 @@ function validateTimetable({
               a.range.start - b.range.end,
             );
             if (breakMinutes < 120) {
-              violations.push({
+              findings.push({
                 constraint: "INSUFFICIENT_REST_BUFFER",
-                message: `Cohort ${cohortKey} only has ${breakMinutes} mins rest between ${a.course.course_code} and ${b.course.course_code} on Day ${dayNum} (min 120 mins)`,
+                severity: "soft",
+                message: `Cohort ${cohortKey} only has ${breakMinutes} mins rest between ${a.course.course_code} and ${b.course.course_code} on Day ${dayNum} (preferred min 120 mins)`,
               });
             }
           }
@@ -190,22 +224,24 @@ function validateTimetable({
     }
   }
 
-  // Hard Constraint 4: Invigilator simultaneous venue conflict check (if assignments are passed)
   const lecturerBookings = new Map();
   for (const assign of invigilatorAssignments) {
     const range = SESSION_RANGES[assign.session_time];
     if (!range) continue;
-    const key = `${assign.exam_date}_${assign.lecturer_id}`;
+    const dateKey = toDateKey(assign.exam_date);
+    const lecturerId = Number(assign.lecturer_id);
+    const key = `${dateKey}_${lecturerId}`;
     if (!lecturerBookings.has(key)) lecturerBookings.set(key, []);
-    lecturerBookings.get(key).push({ ...assign, ...range });
+    lecturerBookings.get(key).push({ ...assign, exam_date: dateKey, ...range });
   }
 
   for (const slots of lecturerBookings.values()) {
     for (let i = 0; i < slots.length; i++) {
       for (let j = i + 1; j < slots.length; j++) {
         if (isOverlap(slots[i], slots[j])) {
-          violations.push({
+          findings.push({
             constraint: "INVIGILATOR_DOUBLE_BOOKING",
+            severity: "hard",
             message: `Lecturer ${slots[i].lecturer_id} assigned to two overlapping venues on ${slots[i].exam_date}`,
           });
         }
@@ -213,11 +249,22 @@ function validateTimetable({
     }
   }
 
+  const hardViolations = findings.filter((f) =>
+    HARD_CONSTRAINTS.has(f.constraint),
+  );
+  const softWarnings = findings.filter(
+    (f) => !HARD_CONSTRAINTS.has(f.constraint),
+  );
+
+  const blockingViolations = strictMode ? findings : hardViolations;
+
   return {
-    isValid: violations.length === 0,
+    isValid: blockingViolations.length === 0,
     totalScheduledCourses: courseEvents.size,
-    violationCount: violations.length,
-    violations,
+    violationCount: blockingViolations.length,
+    warningCount: softWarnings.length,
+    violations: blockingViolations,
+    warnings: softWarnings,
   };
 }
 

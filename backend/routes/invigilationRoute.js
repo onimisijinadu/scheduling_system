@@ -10,7 +10,6 @@ router
   .route("/")
   .get(
     auth.protect,
-    auth.restrictedTo("admin", "exam_officer"),
     invigilationController.getInvigilationRoster,
   );
 

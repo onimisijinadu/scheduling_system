@@ -4,14 +4,30 @@ import { CoursesTable } from './components/CoursesTable';
 import { DepartmentsTable } from './components/DepartmentTable';
 import { HallsTable } from './components/HallsTable';
 import { LecturersTable } from './components/LecturersTable';
+import {useAuth} from '../../context/useContext';
 
 export const CoursesPage = () => {
-  const [selectedButton, setSelectedButton] = useState("department");
+  const {user} = useAuth();
+
+  const [selectedButton, setSelectedButton] = useState("lecturers");
+
+  const isPrivileged = user?.role === "exam_officer" || user?.role === "admin";
+
+
+
 
   return (
     <div>
       <div className="flex border-b border-b-border w-full ">
-        <button
+                <button
+          onClick={() => setSelectedButton("lecturers")}
+          className={`${selectedButton === "lecturers" ? "text-accent border-b-3 border-b-accent" : "text-text "} px-2 pb-3 font-semibold font-sans text-base leading-6 cursor-pointer outline-none`}
+        >
+          Lecturers & Invigilators
+        </button>
+        {isPrivileged && (
+          <>
+          <button
           onClick={() => setSelectedButton("department")}
           className={`${selectedButton === "department" ? "text-accent border-b-3 border-b-accent" : "text-text "} px-2 pb-3 font-semibold font-sans text-base leading-6 cursor-pointer outline-none`}
         >
@@ -29,18 +45,14 @@ export const CoursesPage = () => {
         >
           Halls & Venues
         </button>
-        <button
-          onClick={() => setSelectedButton("lecturers")}
-          className={`${selectedButton === "lecturers" ? "text-accent border-b-3 border-b-accent" : "text-text "} px-2 pb-3 font-semibold font-sans text-base leading-6 cursor-pointer outline-none`}
-        >
-          Lecturers & Invigilators
-        </button>
+        </>
+        )}
       </div>
       <div className="mt-6 w-full overflow-hidden">
-        {selectedButton === "department" && <DepartmentsTable />}
-        {selectedButton === "courses" && <CoursesTable />}
-        {selectedButton === "halls" && <HallsTable />}
         {selectedButton === "lecturers" && <LecturersTable />}
+        {(selectedButton === "department" && isPrivileged) && <DepartmentsTable />}
+        {(selectedButton === "courses" && isPrivileged) && <CoursesTable />}
+        {(selectedButton === "halls" && isPrivileged) && <HallsTable />}
       </div>
     </div>
   );

@@ -33,14 +33,6 @@ export const UpcomingSessions = () => {
     ? upcomingSessions
     : upcomingSessions.slice(0, 3);
 
-  // console.log("TODAY:", today);
-  // console.log("TOMORROW:", tomorrow);
-
-  // console.log(
-  //   "EXAM DATES:",
-  //   timeTable.map((s) => s.exam_date.split("T")[0]),
-  // );
-
   if (timetableLoading) {
     return (
       <p className="w-full animate-pulse">Loading examination sessions...</p>

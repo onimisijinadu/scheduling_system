@@ -32,7 +32,7 @@ const NavLinks = [
     name: "Courses",
     path: "/dashboard/course_page",
     icon: GraduationCap,
-    roles: ["admin", "exam_officer"],
+    roles: ["admin", "exam_officer", "lecturer"],
   },
   {
     name: "My Schedule",
@@ -50,7 +50,7 @@ const NavLinks = [
     name: "Invigilation Roster",
     path: "/dashboard/invigilation_roster",
     icon: UserSquare,
-    roles: ["admin", "exam_officer"],
+    roles: ["admin", "exam_officer", "lecturer"],
   },
   {
     name: "NLP Commands",

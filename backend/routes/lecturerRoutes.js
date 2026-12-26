@@ -22,7 +22,6 @@ router
   .get(auth.protect, LecturersContoller.getLecturerById)
   .put(
     auth.protect,
-    auth.restrictedTo("admin", "exam_officer"),
     LecturersContoller.updateLecturer,
   )
   .delete(

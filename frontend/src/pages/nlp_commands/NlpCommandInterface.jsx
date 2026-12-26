@@ -40,6 +40,7 @@ export const NlpCommandInterface = () => {
   const handleRunCommand = async () => {
     if (!command.trim()) return;
     setConflictDetails(null);
+
     try {
       const response = await postChanges("command", command);
 
@@ -47,25 +48,49 @@ export const NlpCommandInterface = () => {
         setParsedIntent(response.data.parsed_intent);
       }
 
-      if (!response.ok) {
-        toast.error(response.data.message || "Failed to execute command");
+      if (response && response.ok === false) {
+        const violations = response?.data?.violations || response?.violations;
+        if (response?.status === 409 || Array.isArray(violations)) {
+          setConflictDetails(violations || []);
+        }
+        toast.error(
+          response?.data?.message ||
+            response?.message ||
+            "Failed to execute command",
+        );
         return;
       }
 
-      toast.success(response.data.message);
+      toast.success(
+        response?.data?.message || response?.message || "Command executed.",
+      );
       setCommand("");
     } catch (error) {
-      if (err?.parsedIntent) {
-        setParsedIntent(err.parsedIntent);
+      console.error("NLP command error:", error);
+
+      if (error?.parsedIntent || error?.data?.parsed_intent) {
+        setParsedIntent(error.parsedIntent || error.data.parsed_intent);
       }
 
-      if (err?.status === 409) {
-        setConflictDetails(err.violations || []);
-        toast.error(err.message || "Hard constraint conflict detected.");
+      const status = error?.status ?? error?.response?.status;
+      const violations =
+        error?.violations ??
+        error?.data?.violations ??
+        error?.response?.data?.violations;
+
+      if (status === 409) {
+        setConflictDetails(violations || []);
+        toast.error(
+          error?.message ||
+            error?.data?.message ||
+            "Hard constraint conflict detected.",
+        );
         return;
       }
 
-      toast.error(err?.message || "Failed to execute command");
+      toast.error(
+        error?.message || error?.data?.message || "Failed to execute command",
+      );
     }
   };
 

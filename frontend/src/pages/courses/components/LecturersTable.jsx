@@ -18,8 +18,13 @@ import {
 import { API_ENDPOINTS } from '../../../config/api';
 import { useFetch } from '../../../fetch/useFetch';
 import { LecturerModal } from './LecturersModal';
+import {useAuth} from '../../../context/useContext';
 
 export const LecturersTable = () => {
+
+  const {user} = useAuth();
+
+
   const {
     data: Lecturers,
     error: lecturers_error,
@@ -68,10 +73,10 @@ export const LecturersTable = () => {
         cleanSelectedRank === "all" || rank === cleanSelectedRank;
 
       // 3. Department filter (case-insensitive)
-      const dept = lecturer.department_code?.toUpperCase() || "";
+      const dept = lecturer.department_name?.toLowerCase() || "";
       const matchesDepartment =
         selectedDepartment.toLowerCase() === "all" ||
-        dept === selectedDepartment.toUpperCase();
+        dept === selectedDepartment.toLowerCase();
 
       return matchesAvailability && matchesRank && matchesDepartment;
     });
@@ -105,13 +110,26 @@ export const LecturersTable = () => {
     );
   }
   const handleClick = (id) => {
-    setLecturer(id);
-    setIsOpen(true);
-    console.log(lecturer);
+
   };
   const closeModal = () => {
     setIsOpen(false);
   };
+
+const handleAction = (lecturerId) => {
+  const role = user?.role;
+  const isPrivileged = role === "exam_officer" || role === "admin";
+  const currentUserId = user?.lecturer_id ?? user?.id;
+
+  if (!isPrivileged && Number(currentUserId) !== Number(lecturerId)) {
+    toast.error("Access denied");
+    return;
+  }
+
+  setLecturer(lecturerId);
+  setIsOpen(true);
+};
+
 
   return (
     <>
@@ -125,10 +143,12 @@ export const LecturersTable = () => {
                 className="font-sans w-full regular text-sm leading-5 text-text outline-none"
               >
                 <option value="all">All Departments</option>
-                <option value="CSC">Computer Science</option>
-                <option value="CBS">Cyber Security</option>
-                <option value="SWE">Software Engineering</option>
-                <option value="IT">Information Technology</option>
+                {Array.isArray(departments) &&
+                  departments.map((c, idx) => (
+                    <option key={idx} value={c.department_name}>
+                      {c.department_name} - {c.code}
+                    </option>
+                  ))}
               </SelectOptions>
             </div>
             <div className="py-2 px-4 rounded-sm border border-border bg-bg">
@@ -236,7 +256,7 @@ export const LecturersTable = () => {
                       </td>
 
                       <td
-                        onClick={() => handleClick(lecturer.lecturer_id)}
+                        onClick={()=>handleAction(lecturer.user_id)}
                         className="flex items-center gap-2 px-5 py-2 text-right"
                       >
                         <MoreVertical className="w-5 h-5" />

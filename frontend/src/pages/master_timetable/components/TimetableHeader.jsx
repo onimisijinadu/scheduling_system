@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router';
 
 import { PrintIcon } from '../../../component/Icons';
 
-export const TimetableHeader = () => {
+export const TimetableHeader = ({error, onClick}) => {
   const navigate = useNavigate();
 
   const handleDownload = () => navigate("/dashboard/timetable/export");
@@ -13,12 +13,27 @@ export const TimetableHeader = () => {
           Examination Timetable
         </h1>
         <p className="font-inter regular text-sm leading-5 text[#3E4850]">
-          Genrate and view the examination timetable for all courses in the
+          Generate and view the examination timetable for all courses in the
           selected academic session.
         </p>
       </div>
       <div className="flex flex-wrap md:flex-nowrap gap-3 items-center lg:max-w-[445.45px]">
-        {/* print roster button */}
+        {error && (
+            <div className="bg-[#FFFFFF] hover:bg-black/5 border border-[#BDC8D1] rounded-lg">
+              <button
+                type="download"
+                onClick={onClick}
+                className="flex gap-2 items-center px-3 py-2 w-full"
+              >
+                <PrintIcon className="w-3 h-3" />
+                <p className="font-inter font-medium text-sm leading-5 text-[#0B1C30]">
+                  View Warnings
+                </p>
+              </button>
+            </div>
+          )
+        }
+        
         <div className="bg-[#FFFFFF] hover:bg-black/5 border border-[#BDC8D1] rounded-lg">
           <button
             type="download"

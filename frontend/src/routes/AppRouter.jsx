@@ -34,13 +34,13 @@ export const AppRouter = () => {
         <Route path="/dashboard/" element={<DashboardLayout />}>
           <Route index element={<UserDashboard />} />
           <Route
-            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer", "lecturer"]} />}
           >
             <Route path="/dashboard/course_page" element={<CoursesPage />} />
           </Route>
 
           <Route
-            element={<ProtectedRoute allowedUser={["admin", "exam_officer"]} />}
+            element={<ProtectedRoute allowedUser={["admin", "exam_officer", "lecturer"]} />}
           >
             <Route
               path="/dashboard/invigilation_roster"

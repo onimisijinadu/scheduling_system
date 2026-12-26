@@ -18,17 +18,6 @@ export const DashboardHeader = () => {
       <div className="flex flex-col sm:flex-row gap-2">
         <Button
           onClick={() => {
-            nagivate("/dashboard/nlp_command_interface");
-          }}
-          text={"NLP Adjustments"}
-          className="text-text bg-bg border border-border"
-        />
-        <Button
-          text={"Export Master PDF"}
-          className="text-text bg-bg border border-border"
-        />
-        <Button
-          onClick={() => {
             nagivate("/dashboard/MasterTimeTable");
           }}
           text={"Generate Schedule (Greedy)"}

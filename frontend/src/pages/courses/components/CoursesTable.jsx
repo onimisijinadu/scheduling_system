@@ -50,7 +50,7 @@ export const CoursesTable = () => {
     data: departments,
     error: deptsError,
     isLoading: isDeptsLoading,
-  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "departments");
+  } = useFetch(API_ENDPOINTS.DEPARTMENTS, "department");
 
   // // 3. Fetch Lecturers
   const {
@@ -140,7 +140,7 @@ export const CoursesTable = () => {
 
     return courses.filter((course) => {
       const matchesDept =
-        selectedDept === "all" || selectedDept === course.code;
+        selectedDept === "all" || course.code.includes(selectedDept);
 
       const matchesLevel =
         selectedLevel === "all" ||
@@ -282,10 +282,12 @@ export const CoursesTable = () => {
                 className="font-sans w-full regular text-sm leading-5 text-text outline-none"
               >
                 <option value="all">All Department</option>
-                <option value="CSC">Computer Science</option>
-                <option value="CBS">Cyber Security</option>
-                <option value="SWE">Software Enginerring</option>
-                <option value="IT">Information Technology</option>
+                {Array.isArray(departments) &&
+                  departments.map((c, idx) => (
+                    <option key={idx} value={c.code}>
+                      {c.department_name} - {c.code}
+                    </option>
+                  ))}
               </SelectOptions>
             </div>
             <div className="py-2 px-4 rounded-sm border border-border bg-bg">

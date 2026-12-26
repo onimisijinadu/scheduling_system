@@ -171,7 +171,7 @@ exports.generateExamTimeTable = asyncErrorHandler(async (req, res, next) => {
     invigilatorAssignments: Invigilations,
   });
 
-  console.log("Hard Constraint Audit:", validation);
+  // console.log("Hard Constraint Audit:", validation);
 
   const client = await pool.connect();
 
@@ -186,7 +186,9 @@ exports.generateExamTimeTable = asyncErrorHandler(async (req, res, next) => {
       VALUES ($1, $2, $3, $4, $5, $6, $7)
     `;
 
+
     for (const entry of ExamTimeTable) {
+      const dayOfWeek = entry.days_of_week || "Monday";
       await client.query(insertQuery, [
         entry.course_id,
         entry.hall_id,
@@ -236,6 +238,7 @@ exports.generateExamTimeTable = asyncErrorHandler(async (req, res, next) => {
         data: {
           timetable: ExamTimeTable,
           violations: validation.violations,
+          warnings: validation.warnings
         },
       });
     }
@@ -246,7 +249,9 @@ exports.generateExamTimeTable = asyncErrorHandler(async (req, res, next) => {
       data: {
         total_scheduled_slots: ExamTimeTable.length,
         scheduled_Invigilator: Invigilations,
-        unscheduled_courses: [],
+        unscheduled_courses: unscheduledCourses,
+        violations: validation.violations,
+        warnings: validation.warnings
       },
     });
   } catch (error) {
